@@ -128,3 +128,10 @@ $r->get('/api/notifikasi/badge',        'NotifikasiBaruController@badge',       
 $r->get('/pengumuman',                  'PengumumanController@index',                 $staff);
 $r->post('/pengumuman/simpan',          'PengumumanController@simpan',                $staff);
 $r->post('/pengumuman/nonaktifkan',     'PengumumanController@nonaktifkan',           $staff);
+
+/* F6: Backup & restore database (superadmin saja) */
+$r->get('/backup',               'BackupController@index',    $super);
+$r->post('/backup/buat',         'BackupController@buat',     $super);
+$r->get('/backup/download/{id}', 'BackupController@download', $super);
+$r->post('/backup/hapus',        'BackupController@hapus',    $super);
+$r->post('/backup/restore',      'BackupController@restore',  $super);
