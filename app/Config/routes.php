@@ -101,3 +101,12 @@ $r->post('/reservasi/batal',      'ReservasiController@batal',            $membe
 $r->get('/reservasi/admin',       'ReservasiController@admin',            $staff);
 $r->post('/reservasi/diambil',    'ReservasiController@tandaiDiambil',    $staff);
 $r->post('/reservasi/kedaluwarsa','ReservasiController@tandaiKedaluwarsa',$staff);
+
+/* F4: E-book digital (PDF) */
+$r->get('/ebook',             'EbookController@index',  $auth);
+$r->get('/ebook/detail/{id}', 'EbookController@detail', $auth);
+$r->get('/ebook/baca/{id}',   'EbookController@baca',   $auth);
+$r->get('/ebook/stream/{id}', 'EbookController@stream', $auth);
+$r->get('/ebook/admin',       'EbookController@admin',  $staff);
+$r->post('/ebook/simpan',     'EbookController@simpan', $staff);
+$r->post('/ebook/hapus',      'EbookController@hapus',  $staff);
