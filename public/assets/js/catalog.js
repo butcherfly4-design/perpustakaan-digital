@@ -209,6 +209,11 @@
       document.getElementById('wishBukuId').value = b.id;
       document.getElementById('wishBtn').textContent = inWish ? 'Hapus dari Wishlist' : 'Simpan ke Wishlist';
     }
+    const reservForm = m.querySelector('#reservForm');
+    if (reservForm) {
+      reservForm.classList.toggle('hidden', Number(b.stok) > 0);
+      m.querySelector('#reservBukuId').value = b.id;
+    }
     const ok = +b.stok > 0;
     const dl = m.querySelector('#dList');
     dl.innerHTML = '';

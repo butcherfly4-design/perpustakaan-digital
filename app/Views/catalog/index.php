@@ -55,6 +55,10 @@
         <?= csrf_field() ?><input type="hidden" name="buku_id" id="wishBukuId"><input type="hidden" name="back" value="/katalog">
         <button class="btn btn-ghost" type="submit" id="wishBtn">Simpan ke Wishlist</button>
       </form>
+      <form method="post" action="<?= url('/reservasi/buat') ?>" id="reservForm" class="hidden">
+        <?= csrf_field() ?><input type="hidden" name="buku_id" id="reservBukuId"><input type="hidden" name="back" value="/katalog">
+        <button class="btn btn-ghost" type="submit" id="reservBtn">Reservasi Buku</button>
+      </form>
       <form method="post" action="<?= url('/peminjaman/ajukan') ?>">
         <?= csrf_field() ?><input type="hidden" name="buku_id" id="pinjamBukuId">
         <button class="btn" type="submit" id="pinjamBukuBtn">Ajukan Peminjaman</button>

@@ -93,3 +93,11 @@ $r->post('/ulasan/moderasi',   'UlasanController@moderasi', $staff);
 /* F2: Dashboard analitik */
 $r->get('/analitik',     'AnalitikController@index', $staff);
 $r->get('/api/analitik', 'AnalitikController@api',   $staff);
+
+/* F3: Reservasi buku (antrean FCFS) */
+$r->get('/reservasi',             'ReservasiController@index',            $member);
+$r->post('/reservasi/buat',       'ReservasiController@buat',             $member);
+$r->post('/reservasi/batal',      'ReservasiController@batal',            $member);
+$r->get('/reservasi/admin',       'ReservasiController@admin',            $staff);
+$r->post('/reservasi/diambil',    'ReservasiController@tandaiDiambil',    $staff);
+$r->post('/reservasi/kedaluwarsa','ReservasiController@tandaiKedaluwarsa',$staff);
