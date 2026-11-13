@@ -80,3 +80,12 @@ $r->get('/pengaturan',         'PengaturanController@index',  $super);
 $r->post('/pengaturan/simpan', 'PengaturanController@update', $super);
 
 $r->get('/log', 'LogController@index', $super);
+
+/* ---------- 8 FITUR BARU ---------- */
+/* F1: Rating & Review buku */
+$r->get('/buku/{kode}',        'UlasanController@detail');
+$r->get('/api/ulasan/{bukuId}','UlasanController@api');
+$r->post('/ulasan/simpan',     'UlasanController@simpan',   ['role:anggota']);
+$r->post('/ulasan/hapus',      'UlasanController@hapus',    ['role:anggota']);
+$r->get('/ulasan/admin',       'UlasanController@admin',    $staff);
+$r->post('/ulasan/moderasi',   'UlasanController@moderasi', $staff);

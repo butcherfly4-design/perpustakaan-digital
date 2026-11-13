@@ -1,0 +1,16 @@
+/* Lapisan modul 8 fitur baru — tidak mengubah style.css/glass.css. */
+.md-rata { font-size: 13px; color: var(--muted, #667); }
+.md-stars { display: flex; gap: 4px; margin: .4rem 0; }
+.md-star { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: #c9cdd4; padding: 2px; transition: transform .12s ease, color .12s ease; }
+.md-star.on { color: #f5b301; }
+.md-star:hover { transform: scale(1.15); }
+.md-stars-sm { color: #f5b301; letter-spacing: 2px; }
+.md-modal-rating { margin: 0 0 .6rem; font-size: 13px; }
+.md-modal-rating a { font-weight: 600; }
+.md-ulasan { margin-top: 1.2rem; }
+.md-ulasan textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line, #dde); padding: .6rem .8rem; font: inherit; background: var(--card, #fff); }
+.md-form-actions { display: flex; gap: .6rem; align-items: center; margin-top: .5rem; }
+.md-sort { margin: .9rem 0 .4rem; }
+.md-ulasan-item { padding: .7rem 0; border-top: 1px solid var(--line, #eef); }
+.md-ulasan-head { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .25rem; }
+.md-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 700; text-align: center; margin-left: auto; }

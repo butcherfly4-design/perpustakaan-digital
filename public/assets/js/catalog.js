@@ -221,6 +221,23 @@
       if (v instanceof Node) dd.append(v); else dd.textContent = v;
       dl.append(el('dt', '', k), dd);
     });
+    const dRating = m.querySelector('#dRating');
+    if (dRating) {
+      dRating.innerHTML = '';
+      fetch(`${window.APP.base}/api/ulasan/${b.id}`, { headers: { Accept: 'application/json' } })
+        .then(r => r.json())
+        .then(x => {
+          const link = `${window.APP.base}/buku/${encodeURIComponent(b.kode_buku)}`;
+          if (x.jumlah > 0) {
+            const penuh = Math.round(x.rata);
+            const stars = '\u2605'.repeat(penuh) + '\u2606'.repeat(5 - penuh);
+            dRating.innerHTML = `<span class="md-stars-sm">${stars}</span> <span class="muted">${x.rata} &middot; ${x.jumlah} ulasan</span> &middot; <a href="${link}">Lihat ulasan</a>`;
+          } else {
+            dRating.innerHTML = `<a href="${link}">Belum ada ulasan &mdash; buka detail buku</a>`;
+          }
+        })
+        .catch(() => {});
+    }
     if (typeof window.showModal === 'function') window.showModal(m); else m.classList.add('open');
   });
 

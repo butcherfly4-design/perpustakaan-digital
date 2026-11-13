@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="<?= asset('css/modules.css') ?>">
 <header class="hero">
   <div class="hero-in">
     <div class="pub-nav" style="padding:0 0 1.6rem">
@@ -44,6 +45,7 @@
     <div class="modal-b">
       <div class="detail-wrap">
         <div class="cover detail-cover" id="dCover" aria-hidden="true"></div>
+        <div class="md-modal-rating" id="dRating"></div>
         <dl class="detail-list" id="dList"></dl>
       </div>
     </div>
