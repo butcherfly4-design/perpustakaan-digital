@@ -241,3 +241,135 @@ CREATE TABLE IF NOT EXISTS wishlist (
   CONSTRAINT fk_wishlist_anggota FOREIGN KEY (anggota_id) REFERENCES anggota(id) ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_wishlist_buku    FOREIGN KEY (buku_id)    REFERENCES buku(id)    ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- =====================================================================
+-- MIGRASI AMAN: 8 FITUR BARU
+-- (rating, analitik, reservasi, e-book, notifikasi lanjutan, backup,
+--  rekomendasi, inventori)
+-- Hanya membuat tabel/kolom baru + menambah nilai enum; data lama aman.
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS ulasan (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  anggota_id  INT UNSIGNED NOT NULL,
+  buku_id     INT UNSIGNED NOT NULL,
+  rating      TINYINT UNSIGNED NOT NULL,
+  komentar    TEXT NULL,
+  status      ENUM('aktif','disembunyikan') NOT NULL DEFAULT 'aktif',
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_ulasan (anggota_id, buku_id),
+  CONSTRAINT fk_ulasan_anggota FOREIGN KEY (anggota_id) REFERENCES anggota(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_ulasan_buku    FOREIGN KEY (buku_id)    REFERENCES buku(id)    ON UPDATE CASCADE ON DELETE CASCADE,
+  INDEX idx_ulasan_buku_status (buku_id, status)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reservasi (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  anggota_id    INT UNSIGNED NOT NULL,
+  buku_id       INT UNSIGNED NOT NULL,
+  status        ENUM('menunggu','tersedia','diambil','batal','kedaluwarsa') NOT NULL DEFAULT 'menunggu',
+  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  tersedia_at   DATETIME NULL,
+  expires_at    DATETIME NULL,
+  diambil_at    DATETIME NULL,
+  dibatalkan_at DATETIME NULL,
+  CONSTRAINT fk_reservasi_anggota FOREIGN KEY (anggota_id) REFERENCES anggota(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_reservasi_buku    FOREIGN KEY (buku_id)    REFERENCES buku(id)    ON UPDATE CASCADE ON DELETE CASCADE,
+  INDEX idx_reservasi_buku_status (buku_id, status),
+  INDEX idx_reservasi_anggota_status (anggota_id, status)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ebook (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kode_ebook  VARCHAR(20) NOT NULL UNIQUE,
+  judul       VARCHAR(200) NOT NULL,
+  penulis     VARCHAR(120) NOT NULL,
+  penerbit    VARCHAR(120) NULL,
+  tahun       SMALLINT UNSIGNED NULL,
+  kategori_id INT UNSIGNED NOT NULL,
+  deskripsi   TEXT NULL,
+  cover       VARCHAR(40) NULL,
+  file_pdf    VARCHAR(64) NOT NULL,
+  ukuran      INT UNSIGNED NOT NULL DEFAULT 0,
+  jumlah_baca INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ebook_kategori FOREIGN KEY (kategori_id) REFERENCES kategori(id) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ebook_baca (
+  id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ebook_id  INT UNSIGNED NOT NULL,
+  user_id   INT UNSIGNED NOT NULL,
+  dibaca_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ebookbaca_ebook FOREIGN KEY (ebook_id) REFERENCES ebook(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_ebookbaca_user  FOREIGN KEY (user_id)  REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  INDEX idx_ebookbaca_ebook (ebook_id),
+  INDEX idx_ebookbaca_user (user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS pengumuman (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  judul      VARCHAR(120) NOT NULL,
+  isi        TEXT NOT NULL,
+  user_id    INT UNSIGNED NOT NULL,
+  aktif      TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pengumuman_user FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS notifikasi_pref (
+  user_id      INT UNSIGNED PRIMARY KEY,
+  email_alamat VARCHAR(120) NULL,
+  email        TINYINT(1) NOT NULL DEFAULT 1,
+  inapp        TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT fk_notifpref_user FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS notifikasi_log (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kunci      VARCHAR(120) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS backup (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_file   VARCHAR(80) NOT NULL,
+  ukuran      INT UNSIGNED NOT NULL DEFAULT 0,
+  dibuat_oleh INT UNSIGNED NOT NULL,
+  status      ENUM('sukses','gagal') NOT NULL DEFAULT 'sukses',
+  keterangan  VARCHAR(200) NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_backup_user FOREIGN KEY (dibuat_oleh) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS inventori_log (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  buku_id    INT UNSIGNED NOT NULL,
+  user_id    INT UNSIGNED NOT NULL,
+  jenis      ENUM('rusak','hilang','perawatan','perbaikan','ditemukan','penyesuaian') NOT NULL,
+  jumlah     INT UNSIGNED NOT NULL,
+  keterangan VARCHAR(200) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_inventorilog_buku FOREIGN KEY (buku_id) REFERENCES buku(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_inventorilog_user FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  INDEX idx_inventorilog_buku (buku_id, created_at)
+) ENGINE=InnoDB;
+
+ALTER TABLE buku
+  ADD COLUMN IF NOT EXISTS stok_rusak INT UNSIGNED NOT NULL DEFAULT 0 AFTER stok,
+  ADD COLUMN IF NOT EXISTS stok_hilang INT UNSIGNED NOT NULL DEFAULT 0 AFTER stok_rusak,
+  ADD COLUMN IF NOT EXISTS stok_perawatan INT UNSIGNED NOT NULL DEFAULT 0 AFTER stok_hilang;
+
+ALTER TABLE notifikasi
+  MODIFY jenis ENUM('pengajuan_peminjaman','peminjaman_disetujui','peminjaman_ditolak','pengingat_jatuh_tempo','keterlambatan','pengajuan_pengembalian','pengembalian_dikonfirmasi','denda_diperbarui','reservasi_tersedia','reservasi_kedaluwarsa','pengumuman') NOT NULL;
+
+INSERT IGNORE INTO pengaturan (kunci, nilai) VALUES
+ ('stok_minimum', '2'),
+ ('reservasi_masa_aktif', '3'),
+ ('smtp_host', ''),
+ ('smtp_port', '587'),
+ ('smtp_user', ''),
+ ('smtp_pass', ''),
+ ('smtp_from', ''),
+ ('ebook_maks_mb', '20');
