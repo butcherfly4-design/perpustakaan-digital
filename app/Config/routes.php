@@ -118,3 +118,13 @@ $r->get('/rekomendasi', 'RekomendasiController@index', $member);
 $r->get('/inventori',            'InventoriController@index',     $staff);
 $r->post('/inventori/sesuaikan', 'InventoriController@sesuaikan', $staff);
 $r->get('/inventori/riwayat',    'InventoriController@riwayat',   $staff);
+
+/* F5: Notifikasi otomatis, preferensi, pengumuman */
+$r->get('/notifikasi',                  'NotifikasiBaruController@index',             $auth);
+$r->post('/notifikasi/hapus',           'NotifikasiBaruController@hapus',             $auth);
+$r->get('/notifikasi/pengaturan',       'NotifikasiBaruController@pengaturan',        $auth);
+$r->post('/notifikasi/pengaturan/simpan','NotifikasiBaruController@simpanPengaturan', $auth);
+$r->get('/api/notifikasi/badge',        'NotifikasiBaruController@badge',             $auth);
+$r->get('/pengumuman',                  'PengumumanController@index',                 $staff);
+$r->post('/pengumuman/simpan',          'PengumumanController@simpan',                $staff);
+$r->post('/pengumuman/nonaktifkan',     'PengumumanController@nonaktifkan',           $staff);
