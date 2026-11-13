@@ -110,3 +110,6 @@ $r->get('/ebook/stream/{id}', 'EbookController@stream', $auth);
 $r->get('/ebook/admin',       'EbookController@admin',  $staff);
 $r->post('/ebook/simpan',     'EbookController@simpan', $staff);
 $r->post('/ebook/hapus',      'EbookController@hapus',  $staff);
+
+/* F7: Rekomendasi personal anggota */
+$r->get('/rekomendasi', 'RekomendasiController@index', $member);

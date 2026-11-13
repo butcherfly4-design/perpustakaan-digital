@@ -26,3 +26,7 @@
 .md-hbar-track i { display: block; height: 100%; background: #4f7cff; border-radius: 6px; }
 .field-inline { display: inline-flex; align-items: center; gap: .4rem; }
 .field-inline select, .field-inline input { padding: .45rem .6rem; border-radius: 8px; border: 1px solid var(--line, #dde); font: inherit; background: var(--card, #fff); }
+
+/* F7 Rekomendasi */
+.md-alasan { font-size: 12px; font-style: italic; margin: .3rem 0 0; }
+.md-section { margin-bottom: 1.6rem; }
