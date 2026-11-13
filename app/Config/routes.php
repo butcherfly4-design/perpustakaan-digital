@@ -89,3 +89,7 @@ $r->post('/ulasan/simpan',     'UlasanController@simpan',   ['role:anggota']);
 $r->post('/ulasan/hapus',      'UlasanController@hapus',    ['role:anggota']);
 $r->get('/ulasan/admin',       'UlasanController@admin',    $staff);
 $r->post('/ulasan/moderasi',   'UlasanController@moderasi', $staff);
+
+/* F2: Dashboard analitik */
+$r->get('/analitik',     'AnalitikController@index', $staff);
+$r->get('/api/analitik', 'AnalitikController@api',   $staff);

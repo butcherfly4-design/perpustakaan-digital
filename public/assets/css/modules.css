@@ -14,3 +14,15 @@
 .md-ulasan-item { padding: .7rem 0; border-top: 1px solid var(--line, #eef); }
 .md-ulasan-head { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .25rem; }
 .md-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 700; text-align: center; margin-left: auto; }
+
+/* F2 Analitik */
+.md-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.md-kpi strong { display: block; font-size: 26px; margin-top: .2rem; }
+.md-legend { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .3rem; font-size: 13px; }
+.md-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.md-hbar { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; gap: .6rem; align-items: center; padding: .35rem 0; font-size: 13px; }
+.md-hbar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-hbar-track { background: var(--line, #eef); border-radius: 6px; height: 10px; overflow: hidden; }
+.md-hbar-track i { display: block; height: 100%; background: #4f7cff; border-radius: 6px; }
+.field-inline { display: inline-flex; align-items: center; gap: .4rem; }
+.field-inline select, .field-inline input { padding: .45rem .6rem; border-radius: 8px; border: 1px solid var(--line, #dde); font: inherit; background: var(--card, #fff); }
