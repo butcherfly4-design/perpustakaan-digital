@@ -1,0 +1,8 @@
+# Bila folder proyek ditaruh langsung di htdocs (XAMPP) / www (Laragon),
+# semua request diarahkan ke folder public/ sehingga app/, database/, storage/ tidak bisa diakses dari browser.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [L]
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+Options -Indexes

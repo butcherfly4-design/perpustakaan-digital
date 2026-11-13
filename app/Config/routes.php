@@ -1,0 +1,82 @@
+<?php
+/**
+ * DAFTAR ROUTE
+ *   $r->get|post(path, 'Controller@method', [middleware...])
+ * Middleware: 'guest' | 'auth' | 'role:superadmin,admin'
+ * Semua request POST otomatis diverifikasi token CSRF-nya oleh Router.
+ */
+
+$staff = ['role:superadmin,admin'];
+$super = ['role:superadmin'];
+$auth  = ['auth'];
+
+/* ---------- Publik ---------- */
+$r->get('/',            'CatalogController@index');
+$r->get('/katalog',     'CatalogController@index');
+$r->get('/api/katalog', 'CatalogController@api');
+
+/* ---------- Autentikasi ---------- */
+$r->get('/login',   'AuthController@form',   ['guest']);
+$r->post('/login',  'AuthController@login');
+$r->get('/register', 'AuthController@registerForm', ['guest']);
+$r->post('/register', 'AuthController@register', ['guest']);
+$r->post('/logout', 'AuthController@logout');
+
+/* ---------- Semua pengguna login ---------- */
+$r->get('/dashboard', 'DashboardController@index', $auth);
+$r->get('/riwayat',   'RiwayatController@index',   $auth);
+$r->get('/profil',    'ProfilController@index',    $auth);
+$r->post('/profil/update', 'ProfilController@update', $auth);
+$r->post('/profil/password', 'ProfilController@password', $auth);
+$r->post('/notifikasi/baca', 'NotifikasiController@baca', $auth);
+$r->post('/notifikasi/semua-baca', 'NotifikasiController@semuaBaca', $auth);
+$r->get('/kartu',     'KartuController@show',      $auth);   // kartu milik sendiri
+$r->get('/kartu/{id}', 'KartuController@show',     $auth);   // staf: kartu anggota lain
+
+/* ---------- Admin & Superadmin ---------- */
+$r->get('/api/cari', 'ApiController@cari', $staff);
+
+$r->get('/buku',              'BukuController@index',  $staff);
+$r->post('/buku/simpan',      'BukuController@save',   $staff);
+$r->post('/buku/hapus',       'BukuController@delete', $staff);
+
+$r->get('/kategori',          'KategoriController@index',  $staff);
+$r->post('/kategori/simpan',  'KategoriController@save',   $staff);
+$r->post('/kategori/hapus',   'KategoriController@delete', $staff);
+
+$r->get('/anggota',           'AnggotaController@index',  $staff);
+$r->post('/anggota/simpan',   'AnggotaController@save',   $staff);
+$r->post('/anggota/hapus',    'AnggotaController@delete', $staff);
+
+$r->get('/sirkulasi',             'SirkulasiController@index',      $staff);
+$r->post('/sirkulasi/pinjam',     'SirkulasiController@pinjam',     $staff);
+$r->post('/sirkulasi/kembali',    'SirkulasiController@kembali',    $staff);
+$r->post('/sirkulasi/perpanjang', 'SirkulasiController@perpanjang', $staff);
+$r->post('/sirkulasi/bayar',      'SirkulasiController@bayar',      $staff);
+$r->post('/sirkulasi/setujui',    'SirkulasiController@setujui',    $staff);
+$r->post('/sirkulasi/tolak',      'SirkulasiController@tolak',      $staff);
+
+/* ---------- Peminjaman mandiri anggota ---------- */
+$r->post('/peminjaman/ajukan', 'SirkulasiController@ajukan', ['role:anggota']);
+$r->post('/peminjaman/kembali', 'SirkulasiController@ajukanKembali', ['role:anggota']);
+
+/* ---------- Wishlist & scan QR buku ---------- */
+$member = ['role:anggota'];
+$r->get('/wishlist',         'WishlistController@index',   $member);
+$r->post('/wishlist/tambah', 'WishlistController@tambah',  $member);
+$r->post('/wishlist/hapus',  'WishlistController@hapus',   $member);
+$r->get('/scan',             'WishlistController@scanner', $member);
+$r->get('/scan/{kode}',      'WishlistController@scan',    $auth);   // anggota: halaman buku; staf: diarahkan ke Data Buku
+$r->get('/buku/qr',          'BukuController@qr',          $staff);  // cetak label QR
+
+$r->get('/laporan', 'LaporanController@index', $staff);
+
+/* ---------- Khusus Superadmin ---------- */
+$r->get('/users',            'UserController@index',  $super);
+$r->post('/users/simpan',    'UserController@save',   $super);
+$r->post('/users/hapus',     'UserController@delete', $super);
+
+$r->get('/pengaturan',         'PengaturanController@index',  $super);
+$r->post('/pengaturan/simpan', 'PengaturanController@update', $super);
+
+$r->get('/log', 'LogController@index', $super);

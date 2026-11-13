@@ -1,0 +1,4 @@
+storage/ebooks/*
+storage/backups/*
+!storage/ebooks/.gitkeep
+!storage/backups/.gitkeep
