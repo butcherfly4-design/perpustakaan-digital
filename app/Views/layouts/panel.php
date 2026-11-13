@@ -6,23 +6,35 @@
 $u    = user();
 $role = $u['role'];
 
+\App\Models\NotifikasiService::sweep();
+
 $menu = [
     ['/dashboard', 'dashboard', 'Dashboard', '◧', ['superadmin', 'admin', 'anggota']],
     ['/',          'katalog',   'E-Catalog',  '▤', ['superadmin', 'admin', 'anggota']],
     ['/riwayat',   'riwayat',   $role === 'anggota' ? 'Pinjaman Saya' : 'Riwayat Transaksi', '⟲', ['superadmin', 'admin', 'anggota']],
     ['/wishlist',  'wishlist',  'Wishlist Saya',    '♡', ['anggota']],
     ['/scan',      'scan',      'Scan QR Buku',     '▣', ['anggota']],
+    ['/ebook',       'ebook',       'E-Book',          '▤', ['anggota']],
+    ['/rekomendasi', 'rekomendasi', 'Rekomendasi',     '✦', ['anggota']],
+    ['/reservasi',   'reservasi',   'Reservasi Saya',  '⧖', ['anggota']],
+    ['/notifikasi',  'notifikasi',  'Notifikasi',      '◔', ['superadmin', 'admin', 'anggota'], 'data-badge-notif'],
     'Master Data',
     ['/buku',      'buku',      'Data Buku',        '▮', ['superadmin', 'admin']],
     ['/kategori',  'kategori',  'Kategori & Rak',   '▦', ['superadmin', 'admin']],
     ['/anggota',   'anggota',   'Data Anggota',     '☺', ['superadmin', 'admin']],
+    ['/inventori',   'inventori',   'Inventori',       '▦', ['superadmin', 'admin']],
+    ['/ulasan/admin','ulasan',      'Ulasan & Rating', '★', ['superadmin', 'admin']],
+    ['/ebook/admin', 'ebook',       'Kelola E-Book',   '▤', ['superadmin', 'admin']],
     'Sirkulasi',
     ['/sirkulasi', 'sirkulasi', 'Peminjaman & Pengembalian', '⇄', ['superadmin', 'admin']],
     ['/laporan',   'laporan',   'Laporan & Rekap',  '▥', ['superadmin', 'admin']],
+    ['/analitik',       'analitik',  'Analitik',        '▥', ['superadmin', 'admin']],
+    ['/reservasi/admin','reservasi', 'Reservasi Buku',  '⧖', ['superadmin', 'admin']],
     'Superadmin',
     ['/users',      'users',      'Akun Staf',        '⚿', ['superadmin']],
     ['/pengaturan', 'pengaturan', 'Pengaturan Sistem', '⚙', ['superadmin']],
     ['/log',        'log',        'Log Aktivitas',    '≣', ['superadmin']],
+    ['/backup', 'backup', 'Backup & Restore', '⛁', ['superadmin']],
     'Akun',
     ['/profil',    'profil',    'Profil & Password', '✎', ['superadmin', 'admin', 'anggota']],
 ];
@@ -47,6 +59,14 @@ $icons = [
     'log'        => $svg('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
     'profil'     => $svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
     'logout'     => $svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'),
+    'ebook'       => $svg('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M9 7h6M9 11h6"/>'),
+    'rekomendasi' => $svg('<path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z"/>'),
+    'reservasi'   => $svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    'notifikasi'  => $svg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
+    'inventori'   => $svg('<path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M3 10h18M9 14h6"/>'),
+    'ulasan'      => $svg('<path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z"/>'),
+    'analitik'    => $svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
+    'backup'      => $svg('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
 ];
 
 // Sembunyikan judul grup yang tidak punya item untuk role ini
@@ -74,6 +94,7 @@ foreach ($menu as $m) {
 <title><?= e($pageTitle ?? 'Panel') ?> · <?= e(setting('nama_perpus', 'Perpustakaan')) ?></title>
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/glass.css') ?>">
+<link rel="stylesheet" href="<?= asset('css/modules.css') ?>">
 <script>window.APP = {base: <?= json_encode(BASE_URL) ?>};</script>
 </head>
 <body class="panel glass">
@@ -89,8 +110,8 @@ foreach ($menu as $m) {
       <?php if (is_string($m)): ?>
         <div class="nav-group"><?= e($m) ?></div>
       <?php else: ?>
-        <?php $isActive = ($active ?? '') === $m[1]; ?>
-        <a class="nav-item<?= $isActive ? ' active' : '' ?>" href="<?= url($m[0]) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
+        <?php $isActive = ($active ?? '') === $m[1]; $extraAttr = $m[5] ?? ''; ?>
+        <a class="nav-item<?= $isActive ? ' active' : '' ?>"<?= $extraAttr !== '' ? ' ' . $extraAttr : '' ?> href="<?= url($m[0]) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
           <span class="ico"><?= $icons[$m[1]] ?? e($m[3]) ?></span><span class="nav-label"><?= e($m[2]) ?></span>
         </a>
       <?php endif; ?>
@@ -132,6 +153,7 @@ foreach ($menu as $m) {
   <?php endforeach; ?>
 </div>
 <script src="<?= asset('js/app.js') ?>"></script>
+<script src="<?= asset('js/notifikasi-badge.js') ?>" defer></script>
 <script src="<?= asset('js/glass.js') ?>" defer></script>
 <?php foreach ((array) ($extraJs ?? []) as $js): ?>
 <script src="<?= asset($js) ?>"></script>
