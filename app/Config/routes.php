@@ -113,3 +113,8 @@ $r->post('/ebook/hapus',      'EbookController@hapus',  $staff);
 
 /* F7: Rekomendasi personal anggota */
 $r->get('/rekomendasi', 'RekomendasiController@index', $member);
+
+/* F8: Inventori lanjutan (kondisi eksemplar) */
+$r->get('/inventori',            'InventoriController@index',     $staff);
+$r->post('/inventori/sesuaikan', 'InventoriController@sesuaikan', $staff);
+$r->get('/inventori/riwayat',    'InventoriController@riwayat',   $staff);

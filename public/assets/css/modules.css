@@ -30,3 +30,6 @@
 /* F7 Rekomendasi */
 .md-alasan { font-size: 12px; font-style: italic; margin: .3rem 0 0; }
 .md-section { margin-bottom: 1.6rem; }
+
+/* F8 Inventori */
+.md-menipis { border-left: 3px solid #f5b301; padding-left: .8rem; margin-bottom: 1rem; }
