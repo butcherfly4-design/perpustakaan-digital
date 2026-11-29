@@ -27,6 +27,11 @@ class Anggota extends Model
         return self::one('SELECT * FROM anggota WHERE id = ?', [$id]);
     }
 
+    public static function findByNis(string $nis): ?array
+    {
+        return self::one('SELECT id FROM anggota WHERE nis = ?', [$nis]);
+    }
+
     public static function profil(int $id): ?array
     {
         return self::one('SELECT nis, kelas, telepon FROM anggota WHERE id = ?', [$id]);
@@ -77,6 +82,23 @@ class Anggota extends Model
         self::run('INSERT INTO anggota (user_id, nis, nama, kelas, telepon, status) VALUES (?,?,?,?,?,?)',
             [$uid, $d['nis'], $d['nama'], $d['kelas'], $d['telepon'], $d['status']]);
         self::commit();
+    }
+
+    /** Impor banyak anggota yang sudah tervalidasi dalam SATU transaksi (semua atau tidak sama sekali). */
+    public static function importBatch(array $rows): void
+    {
+        self::begin();
+        try {
+            foreach ($rows as $d) {
+                $uid = User::createAnggotaAccount($d['nama'], $d['username'], $d['password'], 'aktif');
+                self::run("INSERT INTO anggota (user_id, nis, nama, kelas, telepon, status) VALUES (?,?,?,?,?,'aktif')",
+                    [$uid, $d['nis'], $d['nama'], $d['kelas'], $d['telepon']]);
+            }
+            self::commit();
+        } catch (\Throwable $ex) {
+            self::rollback();
+            throw $ex;
+        }
     }
 
     public static function update(int $id, array $d): void

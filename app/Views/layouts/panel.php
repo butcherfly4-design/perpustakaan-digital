@@ -18,6 +18,7 @@ $menu = [
     ['/rekomendasi', 'rekomendasi', 'Rekomendasi',     '✦', ['anggota']],
     ['/reservasi',   'reservasi',   'Reservasi Saya',  '⧖', ['anggota']],
     ['/notifikasi',  'notifikasi',  'Notifikasi',      '◔', ['superadmin', 'admin', 'anggota'], 'data-badge-notif'],
+    ['/pengumuman',  'pengumuman',  'Pengumuman',      '◍', ['superadmin', 'admin']],
     'Master Data',
     ['/buku',      'buku',      'Data Buku',        '▮', ['superadmin', 'admin']],
     ['/kategori',  'kategori',  'Kategori & Rak',   '▦', ['superadmin', 'admin']],
@@ -63,6 +64,7 @@ $icons = [
     'rekomendasi' => $svg('<path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z"/>'),
     'reservasi'   => $svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     'notifikasi'  => $svg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
+    'pengumuman'  => $svg('<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'),
     'inventori'   => $svg('<path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M3 10h18M9 14h6"/>'),
     'ulasan'      => $svg('<path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z"/>'),
     'analitik'    => $svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
@@ -95,9 +97,11 @@ foreach ($menu as $m) {
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/glass.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/modules.css') ?>">
+<?php require __DIR__ . '/partials/splash-head.php'; ?>
 <script>window.APP = {base: <?= json_encode(BASE_URL) ?>};</script>
 </head>
 <body class="panel glass">
+<?php require __DIR__ . '/partials/splash.php'; ?>
 <a class="skip-link" href="#main">Lewati ke konten utama</a>
 <div class="glass-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">

@@ -1,7 +1,14 @@
 # Sistem Manajemen Perpustakaan & E-Catalog — versi MVC
 
-PHP Native (tanpa framework) dengan arsitektur **MVC + Front Controller + Router**, MySQL/MariaDB, dan JavaScript (AJAX).
+PHP Native (tanpa framework) dengan arsitektur **MVC + Front Controller + Router**, MariaDB, dan JavaScript (AJAX).
 Fitur sama dengan versi sebelumnya; yang berubah adalah struktur kodenya.
+
+## Syarat server
+- **PHP ≥ 8.0** dengan ekstensi **`pdo_mysql`**, **`fileinfo`**, dan **`mbstring`** aktif (default XAMPP/Laragon).
+- **MariaDB ≥ 10.0** — berkas `database/database.sql` memakai `ALTER TABLE ... ADD COLUMN/INDEX IF NOT EXISTS`
+  yang **hanya didukung MariaDB**. **MySQL 8 tidak mendukung** sintaks itu; lihat [Kompatibilitas database](#kompatibilitas-database).
+- `upload_max_filesize`/`post_max_size` ≥ 2M untuk cover, dan ≥ batas e-book (default 20 MB) bila ingin unggah PDF besar.
+- Folder `public/uploads/covers/`, `storage/backups/`, dan `storage/ebooks/` dapat ditulis oleh web server.
 
 ## Cara menjalankan
 1. Import `database/database.sql` lewat phpMyAdmin (otomatis membuat DB `perpustakaan_sekolah`).
@@ -23,14 +30,18 @@ Fitur sama dengan versi sebelumnya; yang berubah adalah struktur kodenya.
 public/                  satu-satunya folder yang diakses browser
   index.php              FRONT CONTROLLER (semua request masuk ke sini)
   .htaccess              rewrite ke index.php
-  assets/css, assets/js  style.css, app.js, catalog.js
+  assets/css, assets/js  style.css, modules.css, glass.css, app.js, catalog.js, dll.
+  assets/fonts/          font woff2 lokal (offline, tanpa Google Fonts)
+  uploads/covers/        cover buku unggahan (di luar app/, dilindungi .htaccess)
 app/
   Config/                app.php, database.php, routes.php  (daftar route)
   Core/                  App, Router, Controller, Model, View, Database, Auth, Session, Csrf, helpers
   Controllers/           menerima request -> validasi -> panggil Model -> pilih View
   Models/                semua query SQL & aturan bisnis (transaksi, denda, stok)
   Views/                 template HTML (layouts/ + satu folder per modul)
-database/database.sql    skema 7 tabel + data sampel
+storage/                 di luar docroot: backups/ (dump SQL) & ebooks/ (PDF), masing-masing .htaccess
+scripts/cron.php         pemicu otomasi notifikasi/reservasi terjadwal (opsional)
+database/database.sql    skema 20 tabel + data sampel
 ```
 
 ## Alur request
@@ -54,20 +65,36 @@ Browser -> public/index.php -> Router (cocokkan method+path, cek CSRF & middlewa
 ## Daftar route (`app/Config/routes.php`)
 | Method | URL | Akses |
 |---|---|---|
-| GET | `/` , `/katalog`, `/api/katalog` | publik |
-| GET/POST | `/login`, POST `/logout` | tamu / login |
+| GET | `/` , `/katalog`, `/api/katalog`, `/buku/{kode}` (ulasan publik) | publik |
+| GET/POST | `/login`, `/register`, POST `/logout` | tamu / login |
+| GET/POST | `/lupa-password`, `/reset-password/{token}`, POST `/reset-password` | tamu (reset via token) |
 | GET | `/dashboard`, `/riwayat`, `/profil`, `/kartu`, POST `/profil/password` | semua yang login |
 | GET/POST | `/buku`, `/kategori`, `/anggota` (+ `/simpan`, `/hapus`), `/kartu/{id}` | admin, superadmin |
-| GET/POST | `/sirkulasi` (+ `/pinjam`, `/kembali`, `/perpanjang`, `/bayar`), `/laporan`, `/api/cari` | admin, superadmin |
+| POST/GET | `/anggota/import` (impor CSV), `/anggota/template` (contoh CSV) | admin, superadmin |
+| GET/POST | `/sirkulasi` (+ `/pinjam`, `/kembali`, `/perpanjang`, `/bayar`, `/setujui`, `/tolak`), `/api/cari` | admin, superadmin |
+| GET | `/laporan`, `/laporan/csv` (ekspor CSV) | admin, superadmin |
+| GET/POST | `/pengumuman` (+ `/simpan`, `/nonaktifkan`) | admin, superadmin |
 | GET/POST | `/users`, `/pengaturan`, `/log` | superadmin |
 | GET/POST | `/wishlist` (+ `/tambah`, `/hapus`), `/scan` | anggota |
 | GET | `/scan/{kode}` (tujuan isi QR) | semua yang login (anggota: halaman buku, staf: ke Data Buku) |
 | GET | `/buku/qr` (cetak label QR) | admin, superadmin |
 
+Route **8 fitur baru** (`/analitik`, `/reservasi`, `/ebook`, `/rekomendasi`, `/inventori`, `/notifikasi`,
+`/ulasan/*`, `/backup`) didaftar di blok yang sama; tabel lengkapnya ada di
+[`DOKUMENTASI-8-FITUR.md`](DOKUMENTASI-8-FITUR.md#2-daftar-route-baru).
+
 ## Keamanan
 `password_hash()/password_verify()`, token CSRF otomatis untuk **semua** POST, PDO prepared statement, escaping `e()` di view,
-middleware role di router, anti open-redirect pada parameter `back`, pembatasan percobaan login (5x salah → kunci 60 detik),
-`app/` dan `database/` tidak terjangkau dari web.
+middleware role di router, anti open-redirect pada parameter `back`, `app/` dan `database/` tidak terjangkau dari web.
+
+- **Pembatasan login berbasis DB** (tabel `login_attempt`): **5x gagal → kunci 15 menit**, dihitung **per IP dan per username**
+  (jadi menebak dari banyak IP atau menyerang banyak akun dari satu IP sama-sama dibatasi). Registrasi mandiri dibatasi **5/jam/IP**.
+- **Lupa password**: token **sekali pakai**, kedaluwarsa **1 jam**; hanya **hash** token yang disimpan (tabel `password_reset`).
+  Bila SMTP nonaktif, UI menampilkan pesan jelas untuk reset lewat petugas (tidak ada email palsu).
+- **Header keamanan** dikirim di setiap respons (`app/Core/App.php`): `X-Frame-Options: SAMEORIGIN`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, dan **Content-Security-Policy** yang tidak merusak
+  aset/inline yang sudah ada (streaming e-book & unduhan backup dikecualikan agar tetap berfungsi).
+- **Ekspor/impor CSV** netral terhadap *formula injection* (sel diawali `= + - @` diberi prefiks kutip) dan memakai BOM UTF-8.
 
 > Hapus kotak "Akun demo" di `app/Views/auth/login.php` dan ganti password default sebelum dipakai sungguhan.
 > Set `APP_DEBUG=1` (environment variable) hanya saat pengembangan untuk menampilkan detail error.
@@ -76,14 +103,27 @@ middleware role di router, anti open-redirect pada parameter `back`, pembatasan 
 
 Anggota dapat mengajukan buku dari detail E-Catalog, memantau status di Dashboard/Pinjaman Saya, dan mengajukan pengembalian. Petugas menyetujui atau menolak pengajuan dari Dashboard, kemudian mengonfirmasi buku yang dikembalikan melalui Sirkulasi. Stok berubah hanya saat persetujuan dan konfirmasi pengembalian.
 
-Untuk database yang sudah digunakan, impor ulang `database/database.sql` dengan MySQL 8 atau MariaDB modern. Bagian **MIGRASI AMAN** memakai `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, tidak menghapus tabel maupun data. Tarif denda default kini Rp1.000 per hari.
+Untuk database yang sudah digunakan, impor ulang `database/database.sql` dengan **MariaDB 10.0+**. Bagian **MIGRASI AMAN** memakai `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, tidak menghapus tabel maupun data. Tarif denda default kini Rp1.000 per hari.
 
-Pemeriksaan lokal tanpa framework:
+Pemeriksaan lokal tanpa framework (DB uji terpisah `perpustakaan_test`, produksi tidak disentuh):
+
+```bash
+# Git Bash — lint semua PHP
+find app public tests scripts -name '*.php' -print0 | xargs -0 -n1 php -l
+# Tes kontrak Node (semua suite)
+for f in tests/*_contract.test.mjs; do node "$f" || exit 1; done
+# Tes alur PHP
+DB_NAME=perpustakaan_test php tests/MemberWorkflowContractTest.php
+DB_NAME=perpustakaan_test php tests/FiturBaruWorkflowTest.php
+```
 
 ```powershell
+# PowerShell
+Get-ChildItem app,public,tests,scripts -Recurse -Filter *.php | ForEach-Object { C:\xampp\php\php.exe -l $_.FullName }
 C:\xampp\php\php.exe tests\MemberWorkflowContractTest.php
-Get-ChildItem app,public,tests -Recurse -Filter *.php | ForEach-Object { C:\xampp\php\php.exe -l $_.FullName }
 ```
+
+Prosedur uji lengkap (termasuk E2E browser) ada di [`DOKUMENTASI-8-FITUR.md`](DOKUMENTASI-8-FITUR.md#9-cara-menjalankan-semua-test).
 
 ## Fluid Glass (lapisan tampilan tambahan)
 Efek kaca cair ditambahkan sebagai lapisan terpisah tanpa mengubah `style.css`, `app.js`, markup, atau alur UX:
@@ -120,3 +160,66 @@ Anggota menyimpan buku yang ingin dipinjam ke **wishlist**, dan setiap buku puny
 - Tes: `node tests/wishlist_qr_contract.test.mjs`
 
 File terkait: `app/Models/Wishlist.php`, `app/Controllers/WishlistController.php`, `app/Views/wishlist/`, `app/Views/buku/qr.php`, `public/assets/js/{qr,qr-label,scan}.js`.
+
+## 8 Fitur Baru
+
+Delapan modul mandiri ditambahkan di atas MVC yang sudah ada — **nol dependensi eksternal** (chart SVG buatan
+sendiri, reader PDF bawaan browser, email lewat socket SMTP murni PHP). Kode lama dipertahankan.
+
+| Kode | Fitur | Menu / route | Role |
+|---|---|---|---|
+| F1 | Rating & ulasan buku | `/buku/{kode}`, `/ulasan/admin` | anggota + staf (moderasi) |
+| F2 | Dashboard analitik (KPI + chart, filter periode) | `/analitik` | staf |
+| F3 | Reservasi buku antrean FCFS | `/reservasi`, `/reservasi/admin` | anggota + staf |
+| F4 | E-book digital (PDF di luar docroot, streaming terlindungi) | `/ebook`, `/ebook/admin` | semua login + staf |
+| F5 | Notifikasi otomatis + pengumuman + email | `/notifikasi`, `/pengumuman` | semua login + staf |
+| F6 | Backup & restore database | `/backup` | superadmin |
+| F7 | Rekomendasi buku personal (heuristik data asli) | `/rekomendasi` | anggota |
+| F8 | Inventori lanjutan (rusak/hilang/perawatan + riwayat) | `/inventori` | staf |
+
+Detail lengkap (cara pakai per role, aturan bisnis, migrasi, SMTP, cron, keterbatasan):
+**[`DOKUMENTASI-8-FITUR.md`](DOKUMENTASI-8-FITUR.md)**.
+
+## Registrasi mandiri & lupa password
+- **Registrasi** (`/register`): tamu membuat akun anggota sendiri (NIS, nama, kelas, username, password).
+  Dibatasi **5 percobaan/jam/IP** lewat tabel `login_attempt`. Akun baru berstatus aktif dan langsung bisa login.
+- **Lupa password** (`/lupa-password`): masukkan username → sistem membuat token sekali pakai (hanya **hash** yang
+  disimpan di `password_reset`, kedaluwarsa **1 jam**) dan mengirim tautan reset lewat `Mailer` bila SMTP aktif.
+  Tautan membuka `/reset-password/{token}` untuk mengganti password. **SMTP nonaktif?** UI menampilkan instruksi
+  reset lewat petugas, bukan email palsu. Token hangus setelah dipakai.
+
+## Ekspor laporan & impor anggota (CSV)
+- **Ekspor laporan** (staf): Laporan → tombol **⬇ Ekspor CSV** (`/laporan/csv`) memakai rentang tanggal yang sedang
+  dipilih. Berkas UTF-8 **ber-BOM** (rapi di Excel Indonesia), header Indonesia, dan sel aman dari *formula injection*.
+- **Impor anggota massal** (staf): Data Anggota → **⬆ Impor CSV** (`/anggota/import`). Kolom `nama,nis,kelas,telepon,username`
+  (telepon opsional). Unduh **contoh template** lewat `/anggota/template`. Validasi per baris (format, panjang, duplikat
+  NIS/username di berkas maupun di DB); baris gagal dilaporkan (nomor baris + alasan) tanpa menggagalkan baris valid.
+  Baris valid dimasukkan dalam **satu transaksi**; tiap anggota baru mendapat **password acak** yang ditampilkan
+  **sekali** (simpan sebelum reload). Batas berkas **1 MB**, wajib `.csv`, POST ber-CSRF.
+
+## Notifikasi, SMTP & cron
+- Notifikasi **in-app selalu bekerja** tanpa SMTP. Email opsional/best-effort: superadmin mengisi kolom SMTP di
+  **Notifikasi → Pengaturan** (`/notifikasi/pengaturan`); tiap pengguna mengatur alamat email + preferensi kanal.
+- Otomasi (pengingat jatuh tempo, keterlambatan, denda, sweep reservasi, pengumuman) berjalan **sekali per request**
+  dari layout panel (*lazy sweep*) — tanpa cron pun tetap jalan selama ada yang membuka panel.
+- Pemicu terjadwal opsional: `php scripts/cron.php` (Linux cron / Windows Task Scheduler). Anti-duplikat
+  (`notifikasi_log`) membuatnya aman dipanggil berulang. Lihat [`DOKUMENTASI-8-FITUR.md`](DOKUMENTASI-8-FITUR.md#8-cron-opsional).
+
+## Kompatibilitas database
+Berkas `database/database.sql` **menargetkan MariaDB 10.0+**. Bagian **MIGRASI AMAN** memakai
+`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` dan `ADD INDEX IF NOT EXISTS` agar impor ulang idempotent (aman untuk
+DB yang sudah berisi data). **MySQL 8 tidak mendukung** `IF NOT EXISTS` pada `ALTER TABLE ADD COLUMN/INDEX`,
+sehingga impor berkas ini ke MySQL 8 akan gagal di blok migrasi tersebut.
+
+- **MariaDB 10.0+ (disarankan)**: impor langsung, baik DB baru maupun DB lama (idempotent).
+- **MySQL 8**: tidak didukung oleh berkas bawaan. Bila terpaksa, impor hanya blok `CREATE TABLE` untuk DB baru,
+  lalu jalankan `ALTER TABLE ... ADD COLUMN ...` **tanpa** `IF NOT EXISTS` secara manual satu kali (kolom belum ada).
+  Cara ini di luar jalur yang diuji; gunakan MariaDB bila memungkinkan.
+
+## Kebersihan repositori
+Data uji/runtime **tidak ikut** ke git maupun ekspor zip (`git archive`):
+- `.gitignore` mengabaikan `storage/backups/*`, `storage/ebooks/*`, dan `public/uploads/covers/*`,
+  tetapi **mempertahankan** `.gitkeep` dan `.htaccess` pelindung di tiap folder.
+- `.gitattributes` menandai berkas data runtime (`.sql`, `.pdf`, cover gambar) sebagai `export-ignore`, sehingga
+  ekspor zip tidak menyertakan dump backup, PDF e-book, maupun cover unggahan — hanya `.gitkeep`/`.htaccess` yang ikut.
+- Jangan hapus `.gitkeep`/`.htaccess`: keduanya menjaga folder tetap ada dan menolak akses web langsung.

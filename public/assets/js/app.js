@@ -534,3 +534,148 @@
     inp.addEventListener('input', apply);
   });
 })();
+
+/* ---------- Mode gelap / terang (tombol switch, persisten) ---------- */
+(function () {
+  'use strict';
+  const KEY = 'perpus-mode';
+  const body = document.body;
+  const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+  const write = (v) => { try { localStorage.setItem(KEY, v); } catch (_) { /* penyimpanan dinonaktifkan */ } };
+
+  const ICON_SUN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const ICON_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mode-toggle';
+
+  const topbar = document.querySelector('.topbar');
+  const pubnav = document.querySelector('.pub-nav');
+  const loginBox = document.querySelector('.login-form .box');
+  if (topbar) {
+    btn.classList.add('mode-topbar');
+    topbar.insertBefore(btn, topbar.querySelector('.who'));
+  } else if (pubnav) {
+    btn.classList.add('mode-pubnav');
+    pubnav.insertBefore(btn, pubnav.querySelector('.head-actions') || pubnav.querySelector('a.btn'));
+  } else if (loginBox) {
+    btn.classList.add('mode-login');
+    loginBox.appendChild(btn);
+  } else {
+    btn.classList.add('mode-fab');
+    body.appendChild(btn);
+  }
+
+  let mode = read() === 'light' ? 'light' : 'dark';
+  const render = () => {
+    const light = mode === 'light';
+    body.classList.toggle('mode-light', light);
+    btn.innerHTML = light ? ICON_MOON : ICON_SUN;
+    const label = light ? 'Ganti ke mode gelap' : 'Ganti ke mode terang';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+  };
+  render();
+  btn.addEventListener('click', () => {
+    mode = mode === 'light' ? 'dark' : 'light';
+    write(mode);
+    render();
+  });
+})();
+
+/* ---------- Auto-hide sidebar (hover reveal, fine-pointer / mouse) ---------- */
+(function () {
+  'use strict';
+  const sb = document.getElementById('sidebar');
+  if (!sb) return;
+  const body = document.body;
+  const mq = window.matchMedia ? window.matchMedia('(pointer: fine)') : null;
+  const enabled = () => !!(mq && mq.matches);
+  let edge = null;
+  let hint = null;
+  let hideTimer = 0;
+
+  const setPeek = (on) => {
+    body.classList.toggle('sb-peek', on);
+    if (hint) hint.setAttribute('aria-expanded', on ? 'true' : 'false');
+  };
+  const reveal = () => { clearTimeout(hideTimer); hideTimer = 0; setPeek(true); };
+  const hideNow = () => { clearTimeout(hideTimer); hideTimer = 0; setPeek(false); };
+  const scheduleHide = () => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { hideTimer = 0; setPeek(false); }, 260);
+  };
+
+  const ensureEdge = () => {
+    if (edge) return;
+    edge = document.createElement('div');
+    edge.className = 'sb-edge';
+    hint = document.createElement('button');
+    hint.type = 'button';
+    hint.className = 'sb-hint';
+    hint.setAttribute('aria-label', 'Buka menu navigasi');
+    hint.setAttribute('aria-expanded', 'false');
+    hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+    edge.appendChild(hint);
+    body.appendChild(edge);
+    edge.addEventListener('mouseenter', reveal);
+    edge.addEventListener('mouseleave', scheduleHide);
+    hint.addEventListener('click', reveal);
+    hint.addEventListener('focus', reveal);
+  };
+
+  sb.addEventListener('mouseenter', () => { if (enabled()) reveal(); });
+  sb.addEventListener('mouseleave', () => { if (enabled()) scheduleHide(); });
+  sb.addEventListener('focusin', () => { if (enabled()) reveal(); });
+  sb.addEventListener('focusout', () => { if (enabled()) scheduleHide(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && enabled() && !document.querySelector('.modal.open')) hideNow();
+  });
+
+  const sync = () => { if (enabled()) ensureEdge(); else hideNow(); };
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+    else if (mq.addListener) mq.addListener(sync);
+  }
+  sync();
+})();
+
+/* ---------- Efek gerak latar (opt-in, default statis; hormati sentuh/reduced-motion) ---------- */
+(function () {
+  'use strict';
+  const KEY = 'perpus-gerak';
+  const body = document.body;
+  const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
+  const write = (v) => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (_) { /* penyimpanan dinonaktifkan */ } };
+  const fine = window.matchMedia ? window.matchMedia('(pointer: fine)') : null;
+  const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  // Gerak hanya mungkin pada fine-pointer & tanpa prefers-reduced-motion.
+  const allowed = () => !!(fine && fine.matches) && !(reduce && reduce.matches);
+  let on = read();
+
+  const apply = () => {
+    const active = on && allowed();
+    body.classList.toggle('gerak', active);
+    const toggle = document.querySelector('[data-gerak-toggle]');
+    const note = document.querySelector('[data-gerak-note]');
+    if (toggle) {
+      toggle.checked = active;
+      toggle.disabled = !allowed();
+    }
+    if (note) {
+      note.textContent = !allowed()
+        ? 'Perangkat ini memakai latar statis (layar sentuh atau preferensi kurangi gerak).'
+        : (active ? 'Efek gerak aktif — latar bergerak lembut.' : 'Efek gerak nonaktif — latar diam.');
+    }
+  };
+  apply();
+
+  const toggle = document.querySelector('[data-gerak-toggle]');
+  if (toggle) {
+    toggle.addEventListener('change', () => { on = toggle.checked; write(on); apply(); });
+  }
+  if (fine && fine.addEventListener) fine.addEventListener('change', apply);
+  if (reduce && reduce.addEventListener) reduce.addEventListener('change', apply);
+})();

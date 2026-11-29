@@ -1,10 +1,45 @@
+<?php if (!empty($impor['sukses'])): ?>
+<div class="card" style="margin-bottom:1.2rem">
+  <div class="card-h"><h3 style="margin:0">Password awal anggota baru (<?= count($impor['sukses']) ?>)</h3></div>
+  <div class="card-b">
+    <div class="alert alert-info" role="alert">Simpan password berikut sekarang. Demi keamanan, password tidak ditampilkan lagi setelah halaman dimuat ulang.</div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Nama</th><th>Username</th><th>Password awal</th></tr></thead>
+      <tbody>
+      <?php foreach ($impor['sukses'] as $s): ?>
+        <tr><td><?= e($s['nama']) ?></td><td class="mono"><?= e($s['username']) ?></td><td class="mono"><strong><?= e($s['password']) ?></strong></td></tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+<?php endif; ?>
+<?php if (!empty($impor['gagal'])): ?>
+<div class="card" style="margin-bottom:1.2rem">
+  <div class="card-h"><h3 style="margin:0">Baris dilewati (<?= count($impor['gagal']) ?>)</h3></div>
+  <div class="card-b">
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Baris</th><th>Data</th><th>Alasan</th></tr></thead>
+      <tbody>
+      <?php foreach ($impor['gagal'] as $g): ?>
+        <tr><td><?= (int) $g['baris'] ?></td><td><?= e($g['identitas']) ?></td><td><?= e($g['alasan']) ?></td></tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+<?php endif; ?>
+
 <div class="card">
   <div class="card-h">
     <form class="toolbar" method="get" action="<?= url('/anggota') ?>">
       <input class="grow" type="search" name="q" value="<?= e($q) ?>" placeholder="Cari nama, NIS, kelas, username…">
       <button class="btn btn-ghost" type="submit">Cari</button>
     </form>
-    <button class="btn" data-open-modal="agModal">+ Tambah Anggota</button>
+    <span style="display:flex;gap:.5rem">
+      <button class="btn btn-ghost" data-open-modal="imporModal">⬆ Impor CSV</button>
+      <button class="btn" data-open-modal="agModal">+ Tambah Anggota</button>
+    </span>
   </div>
   <div class="table-wrap">
   <table class="tbl">
@@ -56,5 +91,21 @@
       </div>
     </div>
     <div class="modal-f"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button class="btn" type="submit">Simpan</button></div>
+  </form>
+</div>
+
+<div class="modal" id="imporModal" role="dialog" aria-modal="true" aria-labelledby="imporTitle">
+  <form class="modal-box lg" method="post" action="<?= url('/anggota/import') ?>" enctype="multipart/form-data">
+    <?= csrf_field() ?><input type="hidden" name="back" value="<?= e($back) ?>">
+    <div class="modal-h"><h3 id="imporTitle">Impor Anggota dari CSV</h3><button type="button" class="icon-btn" data-close-modal aria-label="Tutup">×</button></div>
+    <div class="modal-b">
+      <p class="muted" style="margin-top:0">Unggah berkas CSV dengan kolom <strong>nama, nis, kelas, telepon, username</strong>. Baris pertama wajib berisi nama kolom. Ukuran maksimal 1 MB. Password awal dibuat acak untuk tiap anggota dan ditampilkan sekali setelah impor.</p>
+      <div class="field">
+        <label for="berkasImpor">Berkas CSV *</label>
+        <input type="file" id="berkasImpor" name="berkas" accept=".csv,text/csv" required>
+      </div>
+      <p style="margin:.4rem 0 0"><a class="btn btn-ghost btn-sm" href="<?= url('/anggota/template') ?>">⬇ Unduh contoh template</a></p>
+    </div>
+    <div class="modal-f"><button type="button" class="btn btn-ghost" data-close-modal>Batal</button><button class="btn" type="submit">Impor</button></div>
   </form>
 </div>

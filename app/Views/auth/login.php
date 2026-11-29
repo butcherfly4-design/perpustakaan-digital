@@ -32,6 +32,7 @@
         </div>
         <button class="btn btn-block" type="submit">Masuk</button>
       </form>
+      <p style="text-align:center;margin-top:.8rem"><a href="<?= url('/lupa-password') ?>">Lupa password?</a></p>
       <p style="text-align:center;margin-top:1rem"><a href="<?= url('/') ?>">← Lihat E-Catalog tanpa login</a></p>
       <p style="text-align:center;margin-top:.6rem">Belum punya akun? <a href="<?= url('/register') ?>">Daftar sebagai anggota</a></p>
 

@@ -1,0 +1,78 @@
+/* =====================================================================
+   SPLASH SCREEN — lapisan tambahan, tidak mengubah stylesheet existing.
+   - Tampil hanya saat <html> memiliki class .splash-pending, dipasang
+     sebelum paint oleh partial splash-head.php.
+   - Memakai token tema existing (--bg, --ink, --ink-2, --primary,
+     --shadow tidak dipakai langsung, --radius, --font) dan komponen
+     .brand-mark yang sudah memuat logo sekolah.
+   ===================================================================== */
+
+.splash{display:none}
+
+html.splash-pending .splash{
+  display:grid;
+  position:fixed;
+  inset:0;
+  z-index:400;
+  place-items:center;
+  padding:1.5rem;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+  text-align:center;
+  transition:opacity .4s ease;
+  animation:splash-fade .45s ease backwards;
+}
+@keyframes splash-fade{from{opacity:0}}
+
+.splash__inner{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.85rem;
+  max-width:22rem;
+  animation:splash-rise .55s cubic-bezier(.2,.8,.2,1) backwards;
+}
+@keyframes splash-rise{from{opacity:0;transform:translateY(8px) scale(.985)}}
+
+/* .brand-mark dari modules.css sudah memuat PNG logo + plate terang. */
+.splash__logo{
+  width:clamp(72px,16vw,104px);
+  height:clamp(72px,16vw,104px);
+  border-radius:var(--radius);
+  flex:none;
+}
+
+.splash__brand{display:flex;flex-direction:column;gap:.1rem;line-height:1.25}
+.splash__name{font-size:clamp(17px,4vw,22px);font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.splash__school{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+
+.splash__status{
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  margin-top:.15rem;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink-2);
+}
+.splash__spinner{
+  width:16px;
+  height:16px;
+  flex:none;
+  border-radius:50%;
+  border:2px solid rgba(128,128,128,.35);
+  border-top-color:var(--primary-d);
+  animation:splash-spin .8s linear infinite;
+}
+@keyframes splash-spin{to{transform:rotate(360deg)}}
+
+html.splash-pending .splash.is-leaving{opacity:0;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  html.splash-pending .splash,
+  html.splash-pending .splash__inner{animation:none}
+  .splash__spinner{animation:none}
+  html.splash-pending .splash.is-leaving{transition:none}
+}
+@media print{.splash{display:none!important}}

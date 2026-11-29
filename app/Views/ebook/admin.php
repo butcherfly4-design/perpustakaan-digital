@@ -75,8 +75,17 @@ $fmtUkuran = static function ($b): string {
       <div class="grid-2">
         <div class="field"><label for="ebTahun">Tahun terbit</label><input type="number" id="ebTahun" name="tahun" min="1900" max="<?= date('Y') + 1 ?>" inputmode="numeric" placeholder="<?= date('Y') ?>"></div>
         <div class="field"><label for="ebFile">Berkas PDF <span class="req" aria-hidden="true" data-show-new>*</span></label>
-          <input type="file" id="ebFile" name="file_pdf" accept="application/pdf" data-req-new>
-          <div class="hint">Maks. <?= (int) $maksMb ?> MB.<span data-show-edit class="hidden"> Kosongkan jika tidak ingin mengganti PDF.</span></div>
+          <div class="cover-up">
+            <input class="sr-only" type="file" id="ebFile" name="file_pdf" accept="application/pdf" data-req-new aria-describedby="ebFileHint">
+            <label class="dropzone" id="ebDrop" for="ebFile">
+              <span class="dz-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+              </span>
+              <span class="dz-t"><strong id="ebDzMain">Pilih PDF</strong> atau seret ke sini</span>
+              <small id="ebFileHint">Maks. <?= (int) $maksMb ?> MB.<span data-show-edit class="hidden"> Kosongkan jika tidak ingin mengganti PDF.</span></small>
+            </label>
+            <div class="cover-meta hidden" id="ebMeta"><span id="ebName"></span><button type="button" class="btn btn-ghost btn-sm" id="ebClear">Hapus berkas</button></div>
+          </div>
         </div>
       </div>
       <div class="field"><label for="ebDesk">Deskripsi</label><textarea id="ebDesk" name="deskripsi" maxlength="1000" rows="4" placeholder="Ringkasan singkat isi e-book (opsional)"></textarea></div>
@@ -88,3 +97,53 @@ $fmtUkuran = static function ($b): string {
     </div>
   </form>
 </div>
+
+<script>
+  (function () {
+    var modal = document.getElementById('ebookModal');
+    var input = document.getElementById('ebFile');
+    var drop = document.getElementById('ebDrop');
+    var main = document.getElementById('ebDzMain');
+    var meta = document.getElementById('ebMeta');
+    var name = document.getElementById('ebName');
+    var clear = document.getElementById('ebClear');
+    if (!modal || !input || !drop || !main || !meta || !name || !clear) { return; }
+    function fmt(b) {
+      if (b >= 1048576) { return (b / 1048576).toFixed(1) + ' MB'; }
+      if (b >= 1024) { return Math.round(b / 1024) + ' KB'; }
+      return b + ' B';
+    }
+    function refresh() {
+      var f = input.files && input.files[0];
+      if (f) {
+        name.textContent = f.name + ' · ' + fmt(f.size);
+        meta.classList.remove('hidden');
+        main.textContent = 'Ganti PDF';
+      } else {
+        meta.classList.add('hidden');
+        name.textContent = '';
+        main.textContent = 'Pilih PDF';
+      }
+    }
+    input.addEventListener('change', refresh);
+    ['dragenter', 'dragover'].forEach(function (t) {
+      drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('drag'); });
+    });
+    ['dragleave', 'drop'].forEach(function (t) {
+      drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('drag'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      var dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length) {
+        var f = dt.files[0];
+        if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+          input.files = dt.files;
+          refresh();
+        }
+      }
+    });
+    clear.addEventListener('click', function () { input.value = ''; refresh(); });
+    modal.addEventListener('modal:open', function () { input.value = ''; refresh(); });
+    refresh();
+  })();
+</script>

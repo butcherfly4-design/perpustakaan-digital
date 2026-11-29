@@ -23,7 +23,7 @@ $kpi = [
   </div>
 </section>
 
-<div class="md-kpi-grid">
+<div class="md-kpi-grid md-kpi-center">
   <?php foreach ($kpi as $k): ?>
     <div class="card md-kpi"><span class="muted"><?= e($k[0]) ?></span><strong><?= number_format((int) $k[1]) ?></strong></div>
   <?php endforeach; ?>

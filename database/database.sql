@@ -373,3 +373,37 @@ INSERT IGNORE INTO pengaturan (kunci, nilai) VALUES
  ('smtp_pass', ''),
  ('smtp_from', ''),
  ('ebook_maks_mb', '20');
+
+-- =====================================================================
+-- MIGRASI AMAN: pembatas login/registrasi + reset password
+-- Hanya membuat tabel baru (CREATE TABLE IF NOT EXISTS) sehingga aman di
+-- MySQL 8 maupun MariaDB dan tidak mengubah data yang sudah ada.
+-- =====================================================================
+
+-- Percobaan login & registrasi (anti brute-force, berbasis database).
+-- Dicatat per IP dan per username; jendela geser dihitung saat runtime.
+CREATE TABLE IF NOT EXISTS login_attempt (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip         VARCHAR(45)  NOT NULL,
+  username   VARCHAR(50)  NOT NULL,
+  jenis      ENUM('login','register') NOT NULL DEFAULT 'login',
+  sukses     TINYINT(1)   NOT NULL DEFAULT 0,
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_la_ip (ip, jenis, created_at),
+  INDEX idx_la_user (username, jenis, created_at),
+  INDEX idx_la_waktu (created_at)
+) ENGINE=InnoDB;
+
+-- Token reset password sekali pakai. Hanya HASH token yang disimpan
+-- (SHA-256 hex), bukan token mentah. Kedaluwarsa 1 jam setelah dibuat.
+CREATE TABLE IF NOT EXISTS password_reset (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  token_hash CHAR(64)     NOT NULL,
+  expires_at DATETIME     NOT NULL,
+  used_at    DATETIME     NULL,
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pwreset_user FOREIGN KEY (user_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  UNIQUE KEY uq_pwreset_token (token_hash),
+  INDEX idx_pwreset_user (user_id)
+) ENGINE=InnoDB;

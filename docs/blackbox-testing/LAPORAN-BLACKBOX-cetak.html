@@ -1,0 +1,285 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Blackbox Testing — Perpustakaan MVC</title><style>
+@page { size: A4; margin: 14mm 13mm 16mm; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #18212f;
+  font: 10.5pt/1.45 "Segoe UI", Roboto, Arial, sans-serif;
+}
+h1 { font-size: 22pt; margin: 0 0 10pt; color: #0f172a; break-after: avoid; }
+h2 { font-size: 15pt; margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #2563eb; color: #0f172a; break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 14pt 0 5pt; color: #1e3a8a; break-after: avoid; }
+h4 { font-size: 11pt; margin: 10pt 0 4pt; color: #1e40af; break-after: avoid; }
+p { margin: 5pt 0; orphans: 3; widows: 3; }
+strong { color: #0f172a; }
+a { color: #1d4ed8; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; background: #eef2f7; padding: 0 2pt; font-size: 9pt; }
+pre {
+  background: #f4f6fa;
+  border: 1px solid #cbd5e1;
+  border-radius: 4pt;
+  padding: 8pt;
+  white-space: pre-wrap;
+  font-size: 8.5pt;
+  break-inside: avoid;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 8.7pt; break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 4pt 5pt; text-align: left; vertical-align: top; }
+th { background: #eef2f7; color: #0f172a; }
+tr:nth-child(even) td { background: #fafbfe; }
+ul, ol { margin: 5pt 0 5pt 18pt; padding: 0; }
+li { margin: 2pt 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 14pt 0; }
+blockquote { margin: 8pt 0; padding: 4pt 10pt; border-left: 3px solid #60a5fa; background: #f8fafc; color: #475569; }
+img { display: block; max-width: 100%; height: auto; margin: 6pt 0; border: 1px solid #cbd5e1; border-radius: 4pt; }
+h2, h3, h4, table, pre { page-break-inside: avoid; }
+</style></head><body><h1>Laporan Blackbox Testing — Sistem Manajemen Perpustakaan &amp; E-Catalog (MVC)</h1>
+<table><thead><tr><th>Informasi</th><th>Nilai</th></tr></thead><tbody><tr><td><strong>Objek uji</strong></td><td>Aplikasi <code>perpustakaan-mvc</code> (PHP native MVC + MariaDB)</td></tr><tr><td><strong>Versi/build</strong></td><td>Working tree per 29 November 2026</td></tr><tr><td><strong>Tanggal pengujian</strong></td><td>29 November 2026</td></tr><tr><td><strong>Penguji</strong></td><td>QA / Black-box tester</td></tr><tr><td><strong>URL pengujian</strong></td><td><code>http://127.0.0.1:8000/</code> (PHP built-in server)</td></tr><tr><td><strong>Database uji</strong></td><td><code>perpustakaan_test</code> (terpisah dari produksi <code>perpustakaan_sekolah</code>)</td></tr><tr><td><strong>Server</strong></td><td>PHP 8.5.13 · MariaDB 10.11.19 · Windows / XAMPP</td></tr><tr><td><strong>Browser</strong></td><td>Google Chrome 158 (1536 × 776 px)</td></tr><tr><td><strong>Akun uji</strong></td><td><code>superadmin / superadmin123</code>, <code>siswa1 / siswa123</code></td></tr><tr><td><strong>Hasil akhir</strong></td><td><strong>28 dari 28 kasus LULUS (100%)</strong> — 0 gagal, 0 blocked</td></tr><tr><td><strong>Versi PDF</strong></td><td><a href="LAPORAN-BLACKBOX.pdf">LAPORAN-BLACKBOX.pdf</a></td></tr></tbody></table>
+<hr>
+<h2>1. Ringkasan eksekutif</h2>
+<p>Pengujian black-box dilakukan terhadap seluruh alur utama aplikasi: katalog publik, autentikasi, master data, sirkulasi, delapan fitur baru (ulasan, analitik, reservasi, e-book, notifikasi, backup, rekomendasi, inventori), wishlist, ekspor CSV, kontrol akses berbasis role, dan penanganan input berbahaya.</p>
+<p>Seluruh <strong>28 kasus uji dinyatakan LULUS</strong>. Setiap kasus dilengkapi bukti screenshot pada saat kondisi hasil diamati. Tidak ditemukan defek blocker atau kritikal. Mutasi data selama pengujian hanya terjadi di database uji <code>perpustakaan_test</code>; database produksi tidak disentuh.</p>
+<h3>Distribusi hasil</h3>
+<table><thead><tr><th>Area</th><th>Kasus</th><th>Lulus</th><th>Gagal</th></tr></thead><tbody><tr><td>Katalog &amp; pencarian publik</td><td>4</td><td>4</td><td>0</td></tr><tr><td>Autentikasi &amp; akun</td><td>2</td><td>2</td><td>0</td></tr><tr><td>Master data (buku, kategori)</td><td>4</td><td>4</td><td>0</td></tr><tr><td>Sirkulasi &amp; laporan</td><td>3</td><td>3</td><td>0</td></tr><tr><td>8 fitur baru</td><td>11</td><td>11</td><td>0</td></tr><tr><td>Wishlist &amp; rekomendasi</td><td>2</td><td>2</td><td>0</td></tr><tr><td>Keamanan &amp; kontrol akses</td><td>2</td><td>2</td><td>0</td></tr><tr><td><strong>TOTAL</strong></td><td><strong>28</strong></td><td><strong>28</strong></td><td><strong>0</strong></td></tr></tbody></table>
+<hr>
+<h2>2. Persiapan &amp; metodologi</h2>
+<h3>2.1 Lingkungan uji</h3>
+<p>Agar data produksi aman, database uji dibuat terpisah dan aplikasi dijalankan pada port 8000 dengan variabel lingkungan <code>DB_NAME=perpustakaan_test</code>:</p>
+<pre><code class="language-powershell"># Buat DB uji dari skema bawaan (baris CREATE DATABASE/USE dilewati)
+mysql -u root -e "CREATE DATABASE perpustakaan_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+Get-Content database\database.sql | Select-Object -Skip 8 | mysql -u root perpustakaan_test
+
+# Jalankan aplikasi dengan DB uji
+$env:DB_NAME = 'perpustakaan_test'
+php -S 127.0.0.1:8000 -t public public/index.php</code></pre>
+<p>Data awal DB uji: 18 buku, 8 pengguna, 6 kategori, 15 transaksi peminjaman.</p>
+<h3>2.2 Pendekatan</h3>
+<ul>
+<li><strong>Black-box murni</strong>: pengujian melalui antarmuka browser (klik, isi form, unggah berkas, navigasi URL). Assertions didasarkan pada tampilan, pesan, status, dan perilaku yang terlihat pengguna.</li>
+<li><strong>Teknik</strong>: positive testing, negative testing, equivalence partitioning (role superadmin/admin/anggota/tamu), boundary value (stok 0, batas wishlist), dan uji regresi ringan setelah mutasi data.</li>
+<li><strong>Verifikasi samping</strong>: untuk beberapa kasus, perubahan data dikonfirmasi kembali melalui tampilan daftar dan/atau query baca saja ke DB uji sebagai bukti pendukung — bukan sebagai pengganti observasi UI.</li>
+<li><strong>Bukti</strong>: satu screenshot diambil pada kondisi hasil akhir setiap kasus. Seluruh berkas tersimpan di <a href="screenshots/"><code>screenshots/</code></a> dan dirujuk pada tabel di bawah.</li>
+</ul>
+<h3>2.3 Skala hasil</h3>
+<table><thead><tr><th>Simbol</th><th>Arti</th></tr></thead><tbody><tr><td>✅ <strong>LULUS</strong></td><td>Hasil aktual sesuai ekspektasi; bukti screenshot tersedia</td></tr><tr><td>❌ GAGAL</td><td>Hasil aktual menyimpang dari ekspektasi</td></tr><tr><td>⛔ BLOCKED</td><td>Kasus tidak dapat dijalankan</td></tr></tbody></table>
+<hr>
+<h2>3. Rekap kasus uji</h2>
+<table><thead><tr><th>ID</th><th>Fitur / Area</th><th>Skenario singkat</th><th>Hasil</th><th>Bukti</th></tr></thead><tbody><tr><td>TC-01</td><td>E-Catalog</td><td>Halaman katalog memuat 18 judul &amp; 6 kategori</td><td>✅ LULUS</td><td><a href="screenshots/TC01_katalog.png">TC01</a></td></tr><tr><td>TC-02</td><td>Pencarian</td><td>Cari "Basis Data" → 1 buku cocok</td><td>✅ LULUS</td><td><a href="screenshots/TC02_pencarian.png">TC02</a></td></tr><tr><td>TC-03</td><td>Filter kategori</td><td>Filter "Sains" → 4 buku</td><td>✅ LULUS</td><td><a href="screenshots/TC03_filter_kategori.png">TC03</a></td></tr><tr><td>TC-04</td><td>Detail publik</td><td><code>/buku/BK-001</code> tampilkan metadata &amp; ulasan</td><td>✅ LULUS</td><td><a href="screenshots/TC04_detail_publik.png">TC04</a></td></tr><tr><td>TC-05</td><td>Login negatif</td><td>Kredensial salah → pesan error</td><td>✅ LULUS</td><td><a href="screenshots/TC05_login_gagal.png">TC05</a></td></tr><tr><td>TC-06</td><td>Login positif</td><td><code>superadmin</code> → dashboard</td><td>✅ LULUS</td><td><a href="screenshots/TC06_login_sukses.png">TC06</a></td></tr><tr><td>TC-07</td><td>Master buku</td><td>Tambah BK-019 "Buku Uji Blackbox"</td><td>✅ LULUS</td><td><a href="screenshots/TC07_tambah_buku.png">TC07</a></td></tr><tr><td>TC-08</td><td>Master buku</td><td>Ubah judul BK-019</td><td>✅ LULUS</td><td><a href="screenshots/TC08_edit_buku.png">TC08</a></td></tr><tr><td>TC-09</td><td>Master buku</td><td>Hapus BK-019 lewat konfirmasi</td><td>✅ LULUS</td><td><a href="screenshots/TC09_hapus_buku.png">TC09</a></td></tr><tr><td>TC-10</td><td>Kategori &amp; rak</td><td>Tambah "Kategori Uji QA" (Rak Z)</td><td>✅ LULUS</td><td><a href="screenshots/TC10_kategori.png">TC10</a></td></tr><tr><td>TC-11</td><td>Sirkulasi</td><td>Peminjaman baru Bunga Lestari → BK-001</td><td>✅ LULUS</td><td><a href="screenshots/TC11_sirkulasi_pinjam.png">TC11</a></td></tr><tr><td>TC-12</td><td>Analitik (F2)</td><td>Ganti periode ke Mingguan, KPI berubah</td><td>✅ LULUS</td><td><a href="screenshots/TC12_analitik.png">TC12</a></td></tr><tr><td>TC-13</td><td>Inventori (F8)</td><td>Sesuaikan 1 eksemplar menjadi rusak</td><td>✅ LULUS</td><td><a href="screenshots/TC13_inventori.png">TC13</a></td></tr><tr><td>TC-14</td><td>E-book (F4)</td><td>Unggah PDF EB-001 (2,1 MB)</td><td>✅ LULUS</td><td><a href="screenshots/TC14_ebook_unggah.png">TC14</a></td></tr><tr><td>TC-15</td><td>Rekomendasi (F7)</td><td>Halaman personal siswa1 memuat 4 rekomendasi</td><td>✅ LULUS</td><td><a href="screenshots/TC15_rekomendasi.png">TC15</a></td></tr><tr><td>TC-16</td><td>Wishlist</td><td>Simpan Atlas Dunia → 1 dari 30</td><td>✅ LULUS</td><td><a href="screenshots/TC16_wishlist.png">TC16</a></td></tr><tr><td>TC-17</td><td>Ulasan (F1)</td><td>Beri 5 bintang + komentar</td><td>✅ LULUS</td><td><a href="screenshots/TC17_ulasan.png">TC17</a></td></tr><tr><td>TC-18</td><td>Reservasi (F3)</td><td>Antre buku stok 0 (BK-018)</td><td>✅ LULUS</td><td><a href="screenshots/TC18_reservasi_anggota.png">TC18</a></td></tr><tr><td>TC-19</td><td>Kontrol akses</td><td>Anggota buka <code>/analitik</code> → dialihkan</td><td>✅ LULUS</td><td><a href="screenshots/TC19_akses_role.png">TC19</a></td></tr><tr><td>TC-20</td><td>Pengumuman (F5)</td><td>Publikasikan pengumuman aktif</td><td>✅ LULUS</td><td><a href="screenshots/TC20_pengumuman.png">TC20</a></td></tr><tr><td>TC-21</td><td>Notifikasi (F5)</td><td>Badge "Belum dibaca (1)" &amp; isi notifikasi</td><td>✅ LULUS</td><td><a href="screenshots/TC21_notifikasi.png">TC21</a></td></tr><tr><td>TC-22</td><td>Moderasi (F1)</td><td>Sembunyikan ulasan → status berubah</td><td>✅ LULUS</td><td><a href="screenshots/TC22_moderasi_ulasan.png">TC22</a></td></tr><tr><td>TC-23</td><td>Reservasi admin (F3)</td><td>Antrean tampil di panel staf</td><td>✅ LULUS</td><td><a href="screenshots/TC23_reservasi_admin.png">TC23</a></td></tr><tr><td>TC-24</td><td>Backup (F6)</td><td>Buat backup .sql → status Sukses</td><td>✅ LULUS</td><td><a href="screenshots/TC24_backup.png">TC24</a></td></tr><tr><td>TC-25</td><td>Laporan CSV</td><td><code>/laporan/csv</code> → 200, <code>text/csv</code>, attachment</td><td>✅ LULUS</td><td><a href="screenshots/TC25_laporan.png">TC25</a></td></tr><tr><td>TC-26</td><td>E-book reader (F4)</td><td><code>/ebook/baca/1</code> memuat reader PDF</td><td>✅ LULUS</td><td><a href="screenshots/TC26_ebook_baca.png">TC26</a></td></tr><tr><td>TC-27</td><td>Keamanan input</td><td>Query <code>' OR 1=1 --</code> tidak menimbulkan error SQL</td><td>✅ LULUS</td><td><a href="screenshots/TC27_sql_injection.png">TC27</a></td></tr><tr><td>TC-28</td><td>Logout</td><td>Sesi berakhir, kembali ke halaman login</td><td>✅ LULUS</td><td><a href="screenshots/TC28_logout.png">TC28</a></td></tr></tbody></table>
+<hr>
+<h2>4. Detail kasus uji</h2>
+<h3>A. Katalog &amp; pencarian publik</h3>
+<h4>TC-01 — E-Catalog menampilkan daftar buku</h4>
+<ul>
+<li><strong>Langkah:</strong> Buka <code>http://127.0.0.1:8000/</code> tanpa login.</li>
+<li><strong>Ekspektasi:</strong> Halaman memuat katalog, 18 judul, dan 6 filter kategori.</li>
+<li><strong>Aktual:</strong> Tampil "18 buku ditemukan", 6 kategori (Buku Pelajaran, Fiksi &amp; Novel, Referensi, Sains, Sosial &amp; Humaniora, Teknologi &amp; Komputer), kartu buku beserta stok.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC01_katalog.png"><img src="screenshots/TC01_katalog.png" width="360" alt="Bukti TC-01"></a></li>
+</ul>
+<h4>TC-02 — Pencarian judul</h4>
+<ul>
+<li><strong>Langkah:</strong> Isi kolom "Cari buku" dengan <code>Basis Data</code>, klik <strong>Cari</strong>.</li>
+<li><strong>Ekspektasi:</strong> Hanya buku yang relevan yang tampil.</li>
+<li><strong>Aktual:</strong> URL menjadi <code>?q=Basis+Data</code>, teks "1 buku ditemukan", kartu "Basis Data dengan MySQL" (BK-010).</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC02_pencarian.png"><img src="screenshots/TC02_pencarian.png" width="360" alt="Bukti TC-02"></a></li>
+</ul>
+<h4>TC-03 — Filter kategori</h4>
+<ul>
+<li><strong>Langkah:</strong> Kembali ke katalog, klik chip kategori <strong>Sains (4)</strong>.</li>
+<li><strong>Ekspektasi:</strong> Hanya 4 buku Sains yang ditampilkan.</li>
+<li><strong>Aktual:</strong> URL <code>?kategori=2</code>, teks "4 buku ditemukan".</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC03_filter_kategori.png"><img src="screenshots/TC03_filter_kategori.png" width="360" alt="Bukti TC-03"></a></li>
+</ul>
+<h4>TC-04 — Halaman detail buku publik</h4>
+<ul>
+<li><strong>Langkah:</strong> Buka <code>/buku/BK-001</code>.</li>
+<li><strong>Ekspektasi:</strong> Detail buku (judul, penulis, kode, penerbit, tahun, stok, sinopsis) dan bagian rating/ulasan tampil.</li>
+<li><strong>Aktual:</strong> "Laskar Pelangi", kode BK-001, stok 4 dari 5, serta blok "Rating &amp; Ulasan" tersedia.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC04_detail_publik.png"><img src="screenshots/TC04_detail_publik.png" width="360" alt="Bukti TC-04"></a></li>
+</ul>
+<h3>B. Autentikasi</h3>
+<h4>TC-05 — Login dengan kredensial salah (negatif)</h4>
+<ul>
+<li><strong>Langkah:</strong> Buka <code>/login</code>, isi <code>admin</code> / <code>salahpassword</code>, klik <strong>Masuk</strong>.</li>
+<li><strong>Ekspektasi:</strong> Login ditolak dengan pesan yang jelas, pengguna tetap di halaman login.</li>
+<li><strong>Aktual:</strong> Alert "Username atau password salah.", URL tetap <code>/login</code>.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC05_login_gagal.png"><img src="screenshots/TC05_login_gagal.png" width="360" alt="Bukti TC-05"></a></li>
+</ul>
+<h4>TC-06 — Login superadmin</h4>
+<ul>
+<li><strong>Langkah:</strong> Isi <code>superadmin</code> / <code>superadmin123</code>, klik <strong>Masuk</strong>.</li>
+<li><strong>Ekspektasi:</strong> Dialihkan ke dashboard dengan menu lengkap.</li>
+<li><strong>Aktual:</strong> Redirect ke <code>/dashboard</code>, muncul "Selamat malam, Super" dan seluruh menu (Data Buku, Analitik, Backup, dll.).</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC06_login_sukses.png"><img src="screenshots/TC06_login_sukses.png" width="360" alt="Bukti TC-06"></a></li>
+</ul>
+<h3>C. Master data</h3>
+<h4>TC-07 — Tambah buku</h4>
+<ul>
+<li><strong>Langkah:</strong> Data Buku → <strong>+ Tambah Buku</strong> → isi BK-019, judul "Buku Uji Blackbox", penulis, kategori Teknologi &amp; Komputer, tahun 2026, stok 5 → <strong>Simpan</strong>.</li>
+<li><strong>Ekspektasi:</strong> Buku baru muncul di tabel Data Buku.</li>
+<li><strong>Aktual:</strong> Baris "Buku Uji Blackbox · BK-019", stok <code>5 / 5</code> tampil sebagai baris pertama.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC07_tambah_buku.png"><img src="screenshots/TC07_tambah_buku.png" width="360" alt="Bukti TC-07"></a></li>
+</ul>
+<h4>TC-08 — Ubah buku</h4>
+<ul>
+<li><strong>Langkah:</strong> Baris BK-019 → <strong>Edit</strong> → ubah judul menjadi "Buku Uji Blackbox (Hasil Edit)" → <strong>Simpan</strong>.</li>
+<li><strong>Ekspektasi:</strong> Perubahan tersimpan dan terlihat di daftar.</li>
+<li><strong>Aktual:</strong> Baris menampilkan judul baru; data lain tetap.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC08_edit_buku.png"><img src="screenshots/TC08_edit_buku.png" width="360" alt="Bukti TC-08"></a></li>
+</ul>
+<h4>TC-09 — Hapus buku</h4>
+<ul>
+<li><strong>Langkah:</strong> Baris BK-019 → <strong>Hapus</strong> → konfirmasi "Ya, hapus" pada modal konfirmasi.</li>
+<li><strong>Ekspektasi:</strong> Buku terhapus dan tidak muncul lagi.</li>
+<li><strong>Aktual:</strong> Modal konfirmasi berisi nama buku; setelah dikonfirmasi, baris BK-019 hilang dari tabel.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC09_hapus_buku.png"><img src="screenshots/TC09_hapus_buku.png" width="360" alt="Bukti TC-09"></a></li>
+</ul>
+<h4>TC-10 — Tambah kategori &amp; rak</h4>
+<ul>
+<li><strong>Langkah:</strong> Kategori &amp; Rak → <strong>+ Tambah Kategori</strong> → isi "Kategori Uji QA", kode rak <code>Z</code>, keterangan → <strong>Simpan</strong>.</li>
+<li><strong>Ekspektasi:</strong> Kategori baru muncul di tabel dan dapat dipakai sebagai filter.</li>
+<li><strong>Aktual:</strong> Baris "Rak Z · Kategori Uji QA" tampil; chip "Kategori Uji QA (0)" juga muncul di E-Catalog.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC10_kategori.png"><img src="screenshots/TC10_kategori.png" width="360" alt="Bukti TC-10"></a></li>
+</ul>
+<h3>D. Sirkulasi &amp; laporan</h3>
+<h4>TC-11 — Peminjaman baru</h4>
+<ul>
+<li><strong>Langkah:</strong> Sirkulasi → cari anggota "Bunga" → pilih "Bunga Lestari (2425002)"; cari buku <code>BK-001</code> → pilih "Laskar Pelangi"; <strong>Simpan Peminjaman</strong>.</li>
+<li><strong>Ekspektasi:</strong> Transaksi dibuat, stok buku berkurang 1, jatuh tempo dihitung otomatis.</li>
+<li><strong>Aktual:</strong> Transaksi baru id 16 (<code>dipinjam</code>, jatuh tempo 6 Des 2026) tampil di "Pinjaman aktif"; stok BK-001 turun 4 → 3.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC11_sirkulasi_pinjam.png"><img src="screenshots/TC11_sirkulasi_pinjam.png" width="360" alt="Bukti TC-11"></a></li>
+</ul>
+<h4>TC-12 — Dashboard analitik (F2)</h4>
+<ul>
+<li><strong>Langkah:</strong> Analitik → ubah Periode menjadi <strong>Mingguan</strong> → <strong>Terapkan</strong>.</li>
+<li><strong>Ekspektasi:</strong> KPI dan grafik diperbarui sesuai periode tanpa reload penuh.</li>
+<li><strong>Aktual:</strong> KPI berubah (Total buku 18, Anggota aktif 6, Tersedia 74, Dipinjam 6, Dikembalikan 10, Terlambat 3), sumbu tren menjadi <code>2026-W38 … W48</code>, distribusi kategori dan top 5 tampil.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC12_analitik.png"><img src="screenshots/TC12_analitik.png" width="360" alt="Bukti TC-12"></a></li>
+</ul>
+<h4>TC-25 — Ekspor laporan CSV</h4>
+<ul>
+<li><strong>Langkah:</strong> Laporan → <strong>⬇ Ekspor CSV</strong>; respons juga diverifikasi langsung pada <code>/laporan/csv?dari=2026-09-01&amp;sampai=2026-11-29</code>.</li>
+<li><strong>Ekspektasi:</strong> Berkas CSV terunduh dengan header Indonesia dan BOM UTF-8.</li>
+<li><strong>Aktual:</strong> HTTP <strong>200</strong>, <code>Content-Type: text/csv; charset=utf-8</code>, <code>Content-Disposition: attachment; filename="laporan-sirkulasi-2026-09-01-sd-2026-11-29.csv"</code>. Respons memuat 17 baris (1 header + 16 transaksi). Halaman laporan menampilkan 16 transaksi, 10 kembali, 6 dipinjam.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC25_laporan.png"><img src="screenshots/TC25_laporan.png" width="360" alt="Bukti TC-25"></a></li>
+</ul>
+<h3>E. Delapan fitur baru &amp; layanan anggota</h3>
+<h4>TC-13 — Inventori lanjutan (F8)</h4>
+<ul>
+<li><strong>Langkah:</strong> Inventori → <strong>Sesuaikan</strong> pada BK-016 → jenis <code>rusak</code>, jumlah 1, keterangan → <strong>Simpan</strong>.</li>
+<li><strong>Ekspektasi:</strong> Ringkasan kondisi eksemplar berubah dan penyesuaian tercatat.</li>
+<li><strong>Aktual:</strong> Ringkasan "Rusak 1", "Tersedia 73"; baris BK-016 menunjukkan 1 rusak.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC13_inventori.png"><img src="screenshots/TC13_inventori.png" width="360" alt="Bukti TC-13"></a></li>
+</ul>
+<h4>TC-14 — Unggah e-book (F4)</h4>
+<ul>
+<li><strong>Langkah:</strong> Kelola E-Book → <strong>+ Tambah E-Book</strong> → isi EB-001 "Panduan Blackbox Testing", kategori Teknologi &amp; Komputer, unggah PDF 2,1 MB → <strong>Simpan</strong>.</li>
+<li><strong>Ekspektasi:</strong> E-book tersimpan di luar docroot dan tampil di daftar admin.</li>
+<li><strong>Aktual:</strong> Baris "EB-001 · Panduan Blackbox Testing · 2.1 MB" muncul.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC14_ebook_unggah.png"><img src="screenshots/TC14_ebook_unggah.png" width="360" alt="Bukti TC-14"></a></li>
+</ul>
+<h4>TC-26 — Membaca e-book (F4)</h4>
+<ul>
+<li><strong>Langkah:</strong> Login <code>siswa1</code> → E-Book → Detail → <strong>Baca Sekarang</strong>.</li>
+<li><strong>Ekspektasi:</strong> Reader PDF tampil tanpa mengunduh berkas mentah.</li>
+<li><strong>Aktual:</strong> Halaman "PEMBACA E-BOOK" memuat iframe <code>/ebook/stream/1</code> dengan judul "Pembaca PDF: Panduan Blackbox Testing".</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC26_ebook_baca.png"><img src="screenshots/TC26_ebook_baca.png" width="360" alt="Bukti TC-26"></a></li>
+</ul>
+<h4>TC-15 — Rekomendasi personal (F7)</h4>
+<ul>
+<li><strong>Langkah:</strong> Login <code>siswa1</code> → <strong>Rekomendasi</strong>.</li>
+<li><strong>Ekspektasi:</strong> Lima bagian rekomendasi muncul dengan alasan, tanpa AI eksternal.</li>
+<li><strong>Aktual:</strong> "Direkomendasikan untuk Anda" berisi 4 buku, "Populer di Perpustakaan" 6 buku, bagian rating tertinggi/mirip/terbaru tersedia; setiap kartu memuat alasan.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC15_rekomendasi.png"><img src="screenshots/TC15_rekomendasi.png" width="360" alt="Bukti TC-15"></a></li>
+</ul>
+<h4>TC-16 — Wishlist</h4>
+<ul>
+<li><strong>Langkah:</strong> E-Catalog → buka kartu "Atlas Dunia" → <strong>Simpan ke Wishlist</strong> → buka menu Wishlist.</li>
+<li><strong>Ekspektasi:</strong> Buku masuk daftar wishlist anggota, batas 30.</li>
+<li><strong>Aktual:</strong> "Terisi 1 dari 30 buku", baris "Atlas Dunia · BK-016" tampil dengan tombol ajukan/hapus.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC16_wishlist.png"><img src="screenshots/TC16_wishlist.png" width="360" alt="Bukti TC-16"></a></li>
+</ul>
+<h4>TC-17 — Rating &amp; ulasan (F1)</h4>
+<ul>
+<li><strong>Langkah:</strong> <code>/buku/BK-001</code> → klik bintang ke-5 → isi komentar → <strong>Kirim Ulasan</strong>.</li>
+<li><strong>Ekspektasi:</strong> Rating tersimpan, rata-rata dan daftar ulasan diperbarui.</li>
+<li><strong>Aktual:</strong> "★ 5 · 1 ulasan", tombol berubah menjadi "Perbarui Ulasan", komentar Aditya Pratama tampil.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC17_ulasan.png"><img src="screenshots/TC17_ulasan.png" width="360" alt="Bukti TC-17"></a></li>
+</ul>
+<h4>TC-18 — Reservasi buku stok habis (F3)</h4>
+<ul>
+<li><strong>Langkah:</strong> Siapkan BK-018 stok 0 → E-Catalog → detail "Filosofi Teras" → <strong>Reservasi Buku</strong> → menu <strong>Reservasi Saya</strong>.</li>
+<li><strong>Ekspektasi:</strong> Anggota masuk antrean FCFS dan dapat membatalkan.</li>
+<li><strong>Aktual:</strong> "Filosofi Teras BK-018 · Menunggu antrean #1 · 29 Nov 2026" dengan tombol <strong>Batalkan</strong>.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC18_reservasi_anggota.png"><img src="screenshots/TC18_reservasi_anggota.png" width="360" alt="Bukti TC-18"></a></li>
+</ul>
+<h4>TC-20 — Pengumuman (F5)</h4>
+<ul>
+<li><strong>Langkah:</strong> Superadmin → <strong>Pengumuman</strong> → isi judul &amp; isi → <strong>Publikasikan</strong>.</li>
+<li><strong>Ekspektasi:</strong> Pengumuman aktif tampil di daftar dan memicu notifikasi.</li>
+<li><strong>Aktual:</strong> "Pengumuman Blackbox Testing · Aktif · 29 Nov 2026" tampil beserta isinya.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC20_pengumuman.png"><img src="screenshots/TC20_pengumuman.png" width="360" alt="Bukti TC-20"></a></li>
+</ul>
+<h4>TC-21 — Notifikasi in-app (F5)</h4>
+<ul>
+<li><strong>Langkah:</strong> Buka menu <strong>Notifikasi</strong>.</li>
+<li><strong>Ekspektasi:</strong> Notifikasi pengumuman muncul sebagai belum dibaca.</li>
+<li><strong>Aktual:</strong> "Belum dibaca (1)" dan kartu "Pengumuman Blackbox Testing · Baru" dengan tombol "Tandai dibaca"/"Hapus".</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC21_notifikasi.png"><img src="screenshots/TC21_notifikasi.png" width="360" alt="Bukti TC-21"></a></li>
+</ul>
+<h4>TC-22 — Moderasi ulasan (F1)</h4>
+<ul>
+<li><strong>Langkah:</strong> Superadmin → <strong>Ulasan &amp; Rating</strong> → <strong>Sembunyikan</strong> pada ulasan BK-001.</li>
+<li><strong>Ekspektasi:</strong> Status berubah menjadi disembunyikan; tombol aksi berubah menjadi <strong>Tampilkan</strong>.</li>
+<li><strong>Aktual:</strong> Status "disembunyikan" tampil; tombol "Tampilkan" tersedia, riwayat ulasan tidak hilang.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC22_moderasi_ulasan.png"><img src="screenshots/TC22_moderasi_ulasan.png" width="360" alt="Bukti TC-22"></a></li>
+</ul>
+<h4>TC-23 — Panel reservasi staf (F3)</h4>
+<ul>
+<li><strong>Langkah:</strong> Superadmin → <strong>Reservasi Buku</strong> (admin).</li>
+<li><strong>Ekspektasi:</strong> Antrean anggota tampil dengan status dan aksi staf.</li>
+<li><strong>Aktual:</strong> Baris "Aditya Pratama · Filosofi Teras BK-018 · Menunggu" dengan aksi <strong>Kedaluwarsa</strong>.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC23_reservasi_admin.png"><img src="screenshots/TC23_reservasi_admin.png" width="360" alt="Bukti TC-23"></a></li>
+</ul>
+<h4>TC-24 — Backup database (F6)</h4>
+<ul>
+<li><strong>Langkah:</strong> Superadmin → <strong>Backup &amp; Restore</strong> → <strong>Buat Backup Sekarang</strong>.</li>
+<li><strong>Ekspektasi:</strong> Berkas .sql dibuat, tercatat dengan status sukses, dapat diunduh.</li>
+<li><strong>Aktual:</strong> "Riwayat backup 1 berkas", <code>backup-20261129-220647-b14567.sql</code> (27,4 KB), status <strong>Sukses</strong>, aksi Unduh/Hapus/Restore tersedia.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC24_backup.png"><img src="screenshots/TC24_backup.png" width="360" alt="Bukti TC-24"></a></li>
+</ul>
+<h3>F. Keamanan &amp; sesi</h3>
+<h4>TC-19 — Kontrol akses berbasis role</h4>
+<ul>
+<li><strong>Langkah:</strong> Login sebagai <code>siswa1</code> → buka URL langsung <code>/analitik</code> (route khusus staf).</li>
+<li><strong>Ekspektasi:</strong> Anggota tidak dapat mengakses halaman staf.</li>
+<li><strong>Aktual:</strong> Router mengalihkan ke <code>/dashboard</code> dengan menu anggota (Pinjaman Saya, Wishlist, E-Book, Rekomendasi, Reservasi Saya).</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC19_akses_role.png"><img src="screenshots/TC19_akses_role.png" width="360" alt="Bukti TC-19"></a></li>
+</ul>
+<h4>TC-27 — Input SQL injection pada pencarian</h4>
+<ul>
+<li><strong>Langkah:</strong> Buka <code>/?q=%27%20OR%201%3D1%20--</code> (yaitu <code>' OR 1=1 --</code>).</li>
+<li><strong>Ekspektasi:</strong> Aplikasi tidak menampilkan error SQL dan tidak membypass filter.</li>
+<li><strong>Aktual:</strong> Halaman katalog normal, "Tidak ada hasil — Buku tidak ditemukan", tanpa <code>Fatal error</code>, <code>Warning</code>, atau pesan SQL.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC27_sql_injection.png"><img src="screenshots/TC27_sql_injection.png" width="360" alt="Bukti TC-27"></a></li>
+</ul>
+<h4>TC-28 — Logout</h4>
+<ul>
+<li><strong>Langkah:</strong> Dari dashboard anggota, klik <strong>Keluar</strong>.</li>
+<li><strong>Ekspektasi:</strong> Sesi berakhir dan pengguna kembali ke halaman login.</li>
+<li><strong>Aktual:</strong> Redirect ke <code>/login</code>; menu dashboard tidak lagi dapat diakses tanpa login.</li>
+<li><strong>Status:</strong> ✅ LULUS — <a href="screenshots/TC28_logout.png"><img src="screenshots/TC28_logout.png" width="360" alt="Bukti TC-28"></a></li>
+</ul>
+<hr>
+<h2>5. Temuan &amp; catatan</h2>
+<table><thead><tr><th>#</th><th>Catatan</th><th>Dampak</th><th>Tindakan</th></tr></thead><tbody><tr><td>1</td><td>Seluruh kasus uji lulus; tidak ditemukan defek fungsional pada alur yang diuji.</td><td>—</td><td>—</td></tr><tr><td>2</td><td>Mutasi data (buku uji, kategori, transaksi, e-book, pengumuman, backup, reservasi, ulasan) hanya berada di <code>perpustakaan_test</code>.</td><td>Tidak ada dampak pada produksi.</td><td>DB uji dapat dihapus/dibuat ulang kapan saja.</td></tr><tr><td>3</td><td>Browser menyimpan autofill kredensial lain sehingga kolom login kadang terisi otomatis; pengujian mengisi ulang nilai secara eksplisit sebelum submit.</td><td>Hanya artefak lingkungan uji, bukan defek aplikasi.</td><td>Gunakan profil browser bersih untuk pengujian berikutnya.</td></tr><tr><td>4</td><td>Konfirmasi penghapusan memakai modal kustom (<code>Ya, hapus</code>), bukan <code>window.confirm</code> bawaan.</td><td>Perilaku sesuai desain; perlu perhatian pada otomasi UI.</td><td>Skenario otomasi harus menunggu modal dan mengklik tombol konfirmasi.</td></tr><tr><td>5</td><td>Ekspor CSV menghasilkan unduhan sehingga navigasi browser mencatat <code>net::ERR_ABORTED</code>; respons HTTP tetap <strong>200</strong> dengan header attachment yang benar.</td><td>Bukan kegagalan fungsi.</td><td>Verifikasi ekspor melalui header respons, bukan status navigasi.</td></tr></tbody></table>
+<hr>
+<h2>6. Kesimpulan</h2>
+<p>Berdasarkan 28 skenario black-box yang dijalankan pada 29 November 2026, sistem <strong>memenuhi ekspektasi fungsional untuk seluruh area yang diuji</strong>, dengan tingkat kelulusan <strong>100%</strong>. Alur kritis — autentikasi, peminjaman yang mengubah stok, antrean reservasi, pelaporan, backup, dan moderasi konten — berperilaku konsisten. Kontrol akses role dan sanitasi input dasar juga bekerja sebagaimana mestinya.</p>
+<p><strong>Rekomendasi sebelum produksi:</strong></p>
+<ol>
+<li>Hapus kotak "Akun demo" pada halaman login dan ganti seluruh password default.</li>
+<li>Pastikan <code>DB_NAME</code> dan kredensial SMTP/Pengaturan Notifikasi disesuaikan dengan lingkungan produksi.</li>
+<li>Jalankan regression suite otomatis (<code>tests/<em>_contract.test.mjs</code> dan <code>tests/</em>WorkflowTest.php</code>) sebagai pelengkap pengujian manual ini.</li>
+<li>Simpan arsip screenshot dan laporan ini sebagai bukti penerimaan (acceptance evidence).</li>
+</ol></body></html>

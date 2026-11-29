@@ -2,7 +2,7 @@
 <section class="page-intro">
   <div>
     <p class="eyebrow">Pembaca E-Book</p>
-    <h2><?= e($e['judul']) ?></h2>
+    <h2 class="eb-judul"><?= e($e['judul']) ?></h2>
     <p class="muted"><?= e($e['penulis']) ?> · <?= e($e['nama_kategori']) ?></p>
   </div>
   <div class="page-intro-actions">

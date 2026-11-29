@@ -1,4 +1,11 @@
+# Data runtime/uji — jangan di-commit (dump backup, PDF e-book, cover unggahan).
 storage/ebooks/*
 storage/backups/*
+public/uploads/covers/*
+
+# Pertahankan penanda folder & berkas pelindung akses web.
 !storage/ebooks/.gitkeep
+!storage/ebooks/.htaccess
 !storage/backups/.gitkeep
+!storage/backups/.htaccess
+!public/uploads/covers/.gitkeep

@@ -5,6 +5,7 @@
     <span>s/d</span>
     <input type="date" name="sampai" value="<?= e($sampai) ?>" required max="<?= $today ?>">
     <button class="btn" type="submit">Tampilkan</button>
+    <button class="btn btn-ghost" type="submit" formaction="<?= url('/laporan/csv') ?>">⬇ Ekspor CSV</button>
     <button class="btn btn-ghost" type="button" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
   </form>
 </div>

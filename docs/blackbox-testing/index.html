@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galeri Bukti — Blackbox Testing Perpustakaan MVC</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --line: #26344f;
+      --text: #e8eefc;
+      --muted: #9aabc8;
+      --ok: #34d399;
+      --accent: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 36px); line-height: 1.2; }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, .45); color: var(--ok); }
+    .pill a { color: var(--accent); text-decoration: none; }
+    .pill a:hover { text-decoration: underline; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    figure {
+      margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    figure a.thumb { display: block; background: #0e1628; aspect-ratio: 16 / 10; overflow: hidden; }
+    figure img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }
+    figure a.thumb:hover img { transform: scale(1.02); }
+    figcaption { padding: 12px 14px 14px; }
+    .id { color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: .04em; }
+    .title { margin: 3px 0 5px; font-weight: 650; }
+    .desc { color: var(--muted); font-size: 13px; min-height: 40px; }
+    .status { margin-top: 8px; color: var(--ok); font-size: 13px; font-weight: 700; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Galeri Bukti Blackbox Testing</h1>
+      <p class="sub">Sistem Manajemen Perpustakaan &amp; E-Catalog (MVC) — 29 November 2026 · <code>http://127.0.0.1:8000/</code> · DB uji <code>perpustakaan_test</code></p>
+      <div class="stats">
+        <span class="pill ok">28 / 28 LULUS (100%)</span>
+        <span class="pill">0 gagal · 0 blocked</span>
+        <span class="pill">Chrome 158 · MariaDB 10.11.19</span>
+        <span class="pill"><a href="LAPORAN-BLACKBOX.md">Buka laporan lengkap (langkah &amp; ekspektasi vs aktual)</a></span>
+        <span class="pill"><a href="LAPORAN-BLACKBOX.pdf">Unduh laporan PDF</a></span>
+        <span class="pill"><a href="LAPORAN-BLACKBOX.docx">Unduh laporan DOCX (layout sederhana)</a></span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <figure><a class="thumb" href="screenshots/TC01_katalog.png"><img src="screenshots/TC01_katalog.png" alt="Bukti TC-01" loading="lazy"></a><figcaption><div class="id">TC-01 · E-CATALOG</div><div class="title">Katalog publik</div><div class="desc">18 judul &amp; 6 kategori tampil tanpa login.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC02_pencarian.png"><img src="screenshots/TC02_pencarian.png" alt="Bukti TC-02" loading="lazy"></a><figcaption><div class="id">TC-02 · PENCARIAN</div><div class="title">Cari "Basis Data"</div><div class="desc">Satu buku relevan ditemukan.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC03_filter_kategori.png"><img src="screenshots/TC03_filter_kategori.png" alt="Bukti TC-03" loading="lazy"></a><figcaption><div class="id">TC-03 · FILTER</div><div class="title">Filter Sains</div><div class="desc">Empat buku kategori Sains ditampilkan.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC04_detail_publik.png"><img src="screenshots/TC04_detail_publik.png" alt="Bukti TC-04" loading="lazy"></a><figcaption><div class="id">TC-04 · DETAIL PUBLIK</div><div class="title">Detail BK-001</div><div class="desc">Metadata, stok, dan blok ulasan tersedia.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC05_login_gagal.png"><img src="screenshots/TC05_login_gagal.png" alt="Bukti TC-05" loading="lazy"></a><figcaption><div class="id">TC-05 · LOGIN NEGATIF</div><div class="title">Kredensial salah</div><div class="desc">Pesan "Username atau password salah." muncul.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC06_login_sukses.png"><img src="screenshots/TC06_login_sukses.png" alt="Bukti TC-06" loading="lazy"></a><figcaption><div class="id">TC-06 · LOGIN POSITIF</div><div class="title">Superadmin masuk</div><div class="desc">Redirect ke dashboard dengan menu lengkap.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC07_tambah_buku.png"><img src="screenshots/TC07_tambah_buku.png" alt="Bukti TC-07" loading="lazy"></a><figcaption><div class="id">TC-07 · MASTER BUKU</div><div class="title">Tambah BK-019</div><div class="desc">"Buku Uji Blackbox" with stok 5 muncul di tabel.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC08_edit_buku.png"><img src="screenshots/TC08_edit_buku.png" alt="Bukti TC-08" loading="lazy"></a><figcaption><div class="id">TC-08 · MASTER BUKU</div><div class="title">Edit BK-019</div><div class="desc">Judul berubah menjadi "Buku Uji Blackbox (Hasil Edit)".</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC09_hapus_buku.png"><img src="screenshots/TC09_hapus_buku.png" alt="Bukti TC-09" loading="lazy"></a><figcaption><div class="id">TC-09 · MASTER BUKU</div><div class="title">Hapus BK-019</div><div class="desc">Konfirmasi modal "Ya, hapus" berhasil; baris hilang.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC10_kategori.png"><img src="screenshots/TC10_kategori.png" alt="Bukti TC-10" loading="lazy"></a><figcaption><div class="id">TC-10 · KATEGORI &amp; RAK</div><div class="title">Tambah Kategori Uji QA</div><div class="desc">Rak Z tersimpan dan muncul sebagai filter katalog.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC11_sirkulasi_pinjam.png"><img src="screenshots/TC11_sirkulasi_pinjam.png" alt="Bukti TC-11" loading="lazy"></a><figcaption><div class="id">TC-11 · SIRKULASI</div><div class="title">Peminjaman baru</div><div class="desc">Bunga Lestari meminjam BK-001; stok turun 4 → 3.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC12_analitik.png"><img src="screenshots/TC12_analitik.png" alt="Bukti TC-12" loading="lazy"></a><figcaption><div class="id">TC-12 · F2 ANALITIK</div><div class="title">Periode Mingguan</div><div class="desc">KPI &amp; tren berubah ke sumbu 2026-W38 … W48.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC13_inventori.png"><img src="screenshots/TC13_inventori.png" alt="Bukti TC-13" loading="lazy"></a><figcaption><div class="id">TC-13 · F8 INVENTORI</div><div class="title">Penyesuaian rusak</div><div class="desc">BK-016: 1 eksemplar rusak; tersedia turun ke 73.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC14_ebook_unggah.png"><img src="screenshots/TC14_ebook_unggah.png" alt="Bukti TC-14" loading="lazy"></a><figcaption><div class="id">TC-14 · F4 E-BOOK</div><div class="title">Unggah EB-001</div><div class="desc">PDF 2,1 MB tersimpan &amp; tampil di panel admin.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC15_rekomendasi.png"><img src="screenshots/TC15_rekomendasi.png" alt="Bukti TC-15" loading="lazy"></a><figcaption><div class="id">TC-15 · F7 REKOMENDASI</div><div class="title">Rekomendasi siswa1</div><div class="desc">4 buku personal &amp; 6 buku populer dengan alasan.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC16_wishlist.png"><img src="screenshots/TC16_wishlist.png" alt="Bukti TC-16" loading="lazy"></a><figcaption><div class="id">TC-16 · WISHLIST</div><div class="title">Simpan Atlas Dunia</div><div class="desc">Status "Terisi 1 dari 30 buku" dengan tombol ajukan.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC17_ulasan.png"><img src="screenshots/TC17_ulasan.png" alt="Bukti TC-17" loading="lazy"></a><figcaption><div class="id">TC-17 · F1 ULASAN</div><div class="title">Rating 5 bintang</div><div class="desc">"★ 5 · 1 ulasan" dan komentar anggota tampil.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC18_reservasi_anggota.png"><img src="screenshots/TC18_reservasi_anggota.png" alt="Bukti TC-18" loading="lazy"></a><figcaption><div class="id">TC-18 · F3 RESERVASI</div><div class="title">Antre BK-018</div><div class="desc">Anggota masuk "Menunggu antrean #1".</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC19_akses_role.png"><img src="screenshots/TC19_akses_role.png" alt="Bukti TC-19" loading="lazy"></a><figcaption><div class="id">TC-19 · AKSES ROLE</div><div class="title">Anggota → /analitik</div><div class="desc">Dialihkan ke dashboard dengan menu anggota.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC20_pengumuman.png"><img src="screenshots/TC20_pengumuman.png" alt="Bukti TC-20" loading="lazy"></a><figcaption><div class="id">TC-20 · F5 PENGUMUMAN</div><div class="title">Publikasi pengumuman</div><div class="desc">"Pengumuman Blackbox Testing" berstatus Aktif.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC21_notifikasi.png"><img src="screenshots/TC21_notifikasi.png" alt="Bukti TC-21" loading="lazy"></a><figcaption><div class="id">TC-21 · F5 NOTIFIKASI</div><div class="title">Notifikasi masuk</div><div class="desc">Badge "Belum dibaca (1)" &amp; kartu notifikasi tampil.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC22_moderasi_ulasan.png"><img src="screenshots/TC22_moderasi_ulasan.png" alt="Bukti TC-22" loading="lazy"></a><figcaption><div class="id">TC-22 · F1 MODERASI</div><div class="title">Sembunyikan ulasan</div><div class="desc">Status menjadi "disembunyikan"; tombol jadi Tampilkan.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC23_reservasi_admin.png"><img src="screenshots/TC23_reservasi_admin.png" alt="Bukti TC-23" loading="lazy"></a><figcaption><div class="id">TC-23 · F3 RESERVASI ADMIN</div><div class="title">Panel antrean staf</div><div class="desc">Antrean BK-018 tampil dengan aksi staf.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC24_backup.png"><img src="screenshots/TC24_backup.png" alt="Bukti TC-24" loading="lazy"></a><figcaption><div class="id">TC-24 · F6 BACKUP</div><div class="title">Buat backup .sql</div><div class="desc">Satu berkas 27,4 KB tercatat dengan status Sukses.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC25_laporan.png"><img src="screenshots/TC25_laporan.png" alt="Bukti TC-25" loading="lazy"></a><figcaption><div class="id">TC-25 · LAPORAN/CSV</div><div class="title">Ekspor CSV</div><div class="desc">HTTP 200, attachment CSV; 16 transaksi tercatat.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC26_ebook_baca.png"><img src="screenshots/TC26_ebook_baca.png" alt="Bukti TC-26" loading="lazy"></a><figcaption><div class="id">TC-26 · F4 E-BOOK READER</div><div class="title">Baca PDF</div><div class="desc">Halaman reader memuat iframe /ebook/stream/1.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC27_sql_injection.png"><img src="screenshots/TC27_sql_injection.png" alt="Bukti TC-27" loading="lazy"></a><figcaption><div class="id">TC-27 · KEAMANAN INPUT</div><div class="title">Payload ' OR 1=1 --</div><div class="desc">Tidak ada error SQL; katalog tetap normal.</div><div class="status">✅ LULUS</div></figcaption></figure>
+      <figure><a class="thumb" href="screenshots/TC28_logout.png"><img src="screenshots/TC28_logout.png" alt="Bukti TC-28" loading="lazy"></a><figcaption><div class="id">TC-28 · SESI</div><div class="title">Logout</div><div class="desc">Sesi berakhir; pengguna kembali ke /login.</div><div class="status">✅ LULUS</div></figcaption></figure>
+    </main>
+
+    <footer>
+      Klik gambar untuk membuka ukuran penuh. Untuk langkah lengkap, ekspektasi, dan hasil aktual per kasus, lihat <a href="LAPORAN-BLACKBOX.md">LAPORAN-BLACKBOX.md</a>.
+    </footer>
+  </div>
+</body>
+</html>

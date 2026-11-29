@@ -28,3 +28,20 @@
     </form>
   </div>
 </div>
+
+<div class="card gerak-card" style="margin-top:1rem">
+  <div class="card-h"><h2>Tampilan</h2></div>
+  <div class="card-b">
+    <div class="gerak-row">
+      <p class="gerak-txt"><strong>Efek gerak latar</strong>
+        <small>Animasi latar kaca yang lembut. Nonaktif secara default demi kenyamanan &amp; hemat daya. Di perangkat sentuh atau saat preferensi "kurangi gerak" aktif, latar selalu diam.</small>
+      </p>
+      <label class="gerak-switch">
+        <input type="checkbox" data-gerak-toggle aria-label="Aktifkan efek gerak latar">
+        <span class="track" aria-hidden="true"></span>
+        <span class="thumb" aria-hidden="true"></span>
+      </label>
+    </div>
+    <p class="muted" data-gerak-note style="margin:.8rem 0 0;font-size:12px"></p>
+  </div>
+</div>

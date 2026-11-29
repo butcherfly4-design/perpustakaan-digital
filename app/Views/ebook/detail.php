@@ -6,7 +6,7 @@ $ukTxt = $uk >= 1048576 ? number_format($uk / 1048576, 1) . ' MB' : ($uk >= 1024
 ?>
 <div class="card">
   <div class="card-h">
-    <h2><?= e($e['judul']) ?></h2>
+    <h2 class="eb-judul"><?= e($e['judul']) ?></h2>
     <a class="btn btn-ghost btn-sm" href="<?= url('/ebook') ?>">← Kembali</a>
   </div>
   <div class="card-b">

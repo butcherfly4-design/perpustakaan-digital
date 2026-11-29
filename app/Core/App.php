@@ -54,6 +54,7 @@ class App
 
     public function run(): void
     {
+        $this->securityHeaders($this->requestPath());
         $router = new Router();
         $r = $router;
         require APP_PATH . '/Config/routes.php';
@@ -71,6 +72,41 @@ class App
             error_log((string) $e);
             $this->renderError(500, 'Terjadi kesalahan pada server. Pastikan database sudah diimport dan konfigurasi di app/Config/database.php benar.');
         }
+    }
+
+    /**
+     * Header keamanan dasar untuk semua respons HTML/API.
+     * CSP mengizinkan skrip & gaya inline karena view memakai window.APP,
+     * window.WISHLIST, dan handler onclick/onchange/onsubmit inline. Semua
+     * aset (font, gambar, skrip) dimuat dari origin sendiri — tanpa CDN.
+     * Respons biner (PDF e-book & unduhan backup) dilewati dari CSP agar
+     * penampil PDF bawaan browser dan pengunduhan berkas tidak terganggu.
+     */
+    private function securityHeaders(string $path): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+        header('X-Frame-Options: SAMEORIGIN');
+        header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: same-origin');
+
+        if (preg_match('#^/(ebook/stream|backup/download)/#', $path)) {
+            return;
+        }
+
+        $csp = "default-src 'self'; "
+            . "script-src 'self' 'unsafe-inline'; "
+            . "style-src 'self' 'unsafe-inline'; "
+            . "img-src 'self' data: blob:; "
+            . "font-src 'self'; "
+            . "connect-src 'self'; "
+            . "frame-src 'self'; "
+            . "frame-ancestors 'self'; "
+            . "base-uri 'self'; "
+            . "form-action 'self'; "
+            . "object-src 'none'";
+        header('Content-Security-Policy: ' . $csp);
     }
 
     private function renderError(int $code, string $message, bool $json = false): void

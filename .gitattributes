@@ -1,0 +1,8 @@
+# Ekspor zip (git archive): sertakan kode + penanda folder, bukan data runtime/uji.
+# .gitkeep dan .htaccess pelindung tetap ikut; berkas data di bawah ini tidak.
+storage/backups/*.sql        export-ignore
+storage/ebooks/*.pdf         export-ignore
+public/uploads/covers/*.jpg  export-ignore
+public/uploads/covers/*.jpeg export-ignore
+public/uploads/covers/*.png  export-ignore
+public/uploads/covers/*.webp export-ignore

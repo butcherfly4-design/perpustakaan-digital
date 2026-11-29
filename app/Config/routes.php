@@ -22,6 +22,12 @@ $r->get('/register', 'AuthController@registerForm', ['guest']);
 $r->post('/register', 'AuthController@register', ['guest']);
 $r->post('/logout', 'AuthController@logout');
 
+/* Lupa & reset password (token sekali pakai, kedaluwarsa 1 jam) */
+$r->get('/lupa-password',          'AuthController@lupaForm',      ['guest']);
+$r->post('/lupa-password',         'AuthController@kirimReset',    ['guest']);
+$r->get('/reset-password/{token}', 'AuthController@resetForm');
+$r->post('/reset-password',        'AuthController@resetPassword');
+
 /* ---------- Semua pengguna login ---------- */
 $r->get('/dashboard', 'DashboardController@index', $auth);
 $r->get('/riwayat',   'RiwayatController@index',   $auth);
@@ -47,6 +53,8 @@ $r->post('/kategori/hapus',   'KategoriController@delete', $staff);
 $r->get('/anggota',           'AnggotaController@index',  $staff);
 $r->post('/anggota/simpan',   'AnggotaController@save',   $staff);
 $r->post('/anggota/hapus',    'AnggotaController@delete', $staff);
+$r->post('/anggota/import',   'AnggotaController@import', $staff);
+$r->get('/anggota/template',  'AnggotaController@template', $staff);
 
 $r->get('/sirkulasi',             'SirkulasiController@index',      $staff);
 $r->post('/sirkulasi/pinjam',     'SirkulasiController@pinjam',     $staff);
@@ -70,6 +78,7 @@ $r->get('/scan/{kode}',      'WishlistController@scan',    $auth);   // anggota:
 $r->get('/buku/qr',          'BukuController@qr',          $staff);  // cetak label QR
 
 $r->get('/laporan', 'LaporanController@index', $staff);
+$r->get('/laporan/csv', 'LaporanController@export', $staff);
 
 /* ---------- Khusus Superadmin ---------- */
 $r->get('/users',            'UserController@index',  $super);

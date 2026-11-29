@@ -1,3 +1,19 @@
+/* Font offline: Lora (variable wght 400-700, subset latin) — hanya untuk aksen serif
+   yang disengaja (judul e-book & teks ulasan). Berkas di public/assets/fonts/. */
+@font-face{
+  font-family:'Lora';
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+  src:url('../fonts/lora-latin.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Lora';
+  font-style:italic;
+  font-weight:400 700;
+  font-display:swap;
+  src:url('../fonts/lora-italic-latin.woff2') format('woff2');
+}
 /* Lapisan modul 8 fitur baru — tidak mengubah style.css/glass.css. */
 .md-rata { font-size: 13px; color: var(--muted, #667); }
 .md-stars { display: flex; gap: 4px; margin: .4rem 0; }
@@ -13,11 +29,11 @@
 .md-sort { margin: .9rem 0 .4rem; }
 .md-ulasan-item { padding: .7rem 0; border-top: 1px solid var(--line, #eef); }
 .md-ulasan-head { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .25rem; }
-.md-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 700; text-align: center; margin-left: auto; }
+.md-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 12px; font-weight: 700; text-align: center; margin-left: auto; }
 
 /* F2 Analitik */
-.md-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
-.md-kpi strong { display: block; font-size: 26px; margin-top: .2rem; }
+.md-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.md-kpi strong { display: block; font-size: 26px; margin-top: .15rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .md-legend { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .3rem; font-size: 13px; }
 .md-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .md-hbar { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; gap: .6rem; align-items: center; padding: .35rem 0; font-size: 13px; }
@@ -33,3 +49,558 @@
 
 /* F8 Inventori */
 .md-menipis { border-left: 3px solid #f5b301; padding-left: .8rem; margin-bottom: 1rem; }
+.md-kpi-center .md-kpi { text-align: center; }
+
+/* Seragamkan kartu angka/statistik (.stat & .md-kpi) dengan gaya Laporan & Rekap + center */
+.stat, .md-kpi { text-align: center; }
+.md-kpi { position: relative; overflow: hidden; padding: 1.1rem 1.2rem; }
+.md-kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--primary)); }
+.md-kpi > span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.md-kpi-grid .md-kpi:nth-child(6n+1) { --c: var(--primary); }
+.md-kpi-grid .md-kpi:nth-child(6n+2) { --c: var(--info); }
+.md-kpi-grid .md-kpi:nth-child(6n+3) { --c: var(--accent); }
+.md-kpi-grid .md-kpi:nth-child(6n+4) { --c: var(--ok); }
+.md-kpi-grid .md-kpi:nth-child(6n+5) { --c: #7c3aed; }
+.md-kpi-grid .md-kpi:nth-child(6n+6) { --c: var(--danger); }
+
+/* =====================================================================
+   POLES UI/UX PROFESIONAL — additive, hanya di modules.css (dimuat terakhir).
+   Masalah utama: kartu kaca "menyatu" karena permukaan terlalu tembus
+   (white .60) + tepi putih (.72) di atas latar terang yang ramai.
+   Solusi: permukaan lebih solid (.82), tepi bertinta tipis, bayangan
+   berlapis, gap grid lebih lega. Identitas glass + teal DIPERTAHANKAN
+   (kilau --g-spec, sheen, backdrop-filter, warna aksen tetap).
+   Tidak mengubah style.css / glass.css / markup / PHP / JS / fungsi.
+   ===================================================================== */
+
+/* Token poles — nama baru, tidak menimpa token glass yang sudah ada. */
+body.glass{
+  --p-surface:rgba(255,255,255,.82);
+  --p-edge:rgba(16,33,46,.10);
+  --p-edge-hi:rgba(16,33,46,.16);
+  --p-shadow:0 1px 2px rgba(16,33,46,.05),0 4px 12px -2px rgba(16,33,46,.08),0 12px 28px -6px rgba(16,33,46,.10);
+  --p-shadow-lift:0 2px 4px rgba(16,33,46,.06),0 10px 24px -4px rgba(16,33,46,.14),0 20px 44px -10px rgba(16,33,46,.16);
+  --p-gap:1.25rem;
+}
+
+/* 1) Definisi & pemisahan kartu + 2) elevasi konsisten (resting & hover).
+      Kilau kaca (--g-spec) dan sheen background-image tetap dipertahankan. */
+body.glass :is(.card,.stat,.book,.filters,.member-card){
+  background-color:var(--p-surface);
+  border-color:var(--p-edge);
+  box-shadow:var(--g-spec),var(--p-shadow);
+}
+body.glass :is(.card,.stat,.book,.filters,.member-card):hover{border-color:var(--p-edge-hi)}
+body.glass :is(.stat,.book):hover{box-shadow:var(--g-spec),var(--p-shadow-lift)}
+
+/* 4) Ritme spasi: gap grid kartu angka 20px agar tiap kartu terbaca terpisah. */
+.stats,.md-kpi-grid{gap:var(--p-gap,1.25rem)}
+
+/* 4b) Ritme VERTIKAL antar-seksi: .card bawaan tanpa margin-bottom sehingga
+      kartu yang bertumpuk (card→card / card→two-col / card→grid) menempel.
+      Samakan margin-bottom semua blok seksi tingkat atas ke token gap. */
+.content>.card,.content>.stats,.content>.two-col,.content>.md-kpi-grid{margin-bottom:var(--p-gap,1.25rem)}
+
+/* 3) Hierarki angka & label: angka jadi hero (tabular, 800), label mikro
+      sedikit lebih gelap agar kontras & hirarki jelas (WCAG AA). */
+.stat strong,.md-kpi strong{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span,.md-kpi>span{color:#5b6b7e}
+
+/* 6) Tabel: angka tabular (kolom numerik lurus), header mikro lebih tegas,
+      hover baris bertinta teal halus selaras identitas. */
+.tbl td{font-variant-numeric:tabular-nums}
+body.glass .tbl th{font-weight:700;color:#5b6b7e}
+body.glass .tbl tbody tr:hover{background:rgba(15,118,110,.05)}
+
+/* 5) Aksesibilitas: focus-visible untuk navigasi & tautan (tombol/input sudah
+      punya ring sendiri di glass.css, jadi tidak dobel). */
+body.glass :is(.nav-item,.icon-btn,.pg,.chip):focus-visible,
+body.glass a:not(.btn):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* Target sentuh lebih nyaman: filter inline & tombol ikon. */
+.field-inline select,.field-inline input{padding:.5rem .7rem}
+body.glass .icon-btn{min-width:36px;min-height:36px}
+
+/* Hormati prefers-reduced-motion: netralkan transisi & lift permukaan. */
+@media (prefers-reduced-motion:reduce){
+  body.glass :is(.card,.stat,.book,.filters,.member-card){transition:none}
+  body.glass :is(.stat,.book):hover{transform:none}
+}
+
+/* =====================================================================
+   TEMA "NAVY / PAPER / LIME" — #102C40 / #F7FAFC / #DBFF00.
+   Aturan 60-30-10: 60% #102C40 kanvas+sidebar, 30% #F7FAFC permukaan
+   kartu frosted terang + teks di atas navy, 10% #DBFF00 aksen (tombol,
+   chip aktif, bar KPI, focus, toggle). Font serif Lora. Glass dipertahankan
+   tapi di-tint: kartu frosted off-white di atas kanvas navy.
+   Teks dual-peran: off-white di atas navy, navy di dalam kartu terang.
+   Semua override aditif di modules.css (dimuat terakhir).
+   ===================================================================== */
+
+/* --- Token palet & material (menimpa :root style.css & body.glass glass.css) --- */
+body.glass{
+  /* 60 / 30 / 10 + netral teks */
+  --bg:#102C40;
+  --card:#F7FAFC;
+  --ink:#F7FAFC;
+  --ink-2:#dce6ee;
+  --muted:#48627a;
+  --line:rgba(16,44,64,.14);
+  --primary:#DBFF00;
+  --primary-d:#b8d900;
+  --primary-l:rgba(219,255,0,.16);
+  --accent:#DBFF00;
+  --accent-l:rgba(219,255,0,.16);
+  --danger:#dc2626; --danger-l:rgba(220,38,38,.12);
+  --ok:#15803d;     --ok-l:rgba(21,128,61,.12);
+  --info:#1d4ed8;   --info-l:rgba(29,78,216,.12);
+  --shadow:0 1px 2px rgba(4,16,26,.40),0 8px 24px rgba(4,16,26,.35);
+  /* Satu keluarga font untuk seluruh aplikasi (sans). Lora hanya aksen sengaja. */
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-serif:'Lora',Georgia,'Times New Roman',serif;
+  /* material kaca: kartu frosted off-white di atas navy */
+  --g-tint:rgba(247,250,252,.90);
+  --g-tint-hi:rgba(247,250,252,.96);
+  --g-edge:rgba(16,44,64,.16);
+  --g-line:rgba(16,44,64,.10);
+  --g-spec:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(16,44,64,.05);
+  --g-shadow:0 8px 30px rgba(4,16,26,.45),0 1px 2px rgba(4,16,26,.35);
+  --g-shadow-lift:0 16px 44px rgba(4,16,26,.55),0 2px 6px rgba(4,16,26,.40);
+  --g-side:linear-gradient(180deg,#102C40,#0a1c2b);
+  --g-top:rgba(16,44,64,.72);
+  --g-pop:rgba(247,250,252,.96);
+  --g-scrim:rgba(4,16,26,.60);
+  /* token poles di-re-tint (pemisahan kartu tetap berlaku) */
+  --p-surface:rgba(247,250,252,.92);
+  --p-edge:rgba(16,44,64,.16);
+  --p-edge-hi:rgba(16,44,64,.28);
+  --p-shadow:0 1px 2px rgba(4,16,26,.35),0 4px 12px -2px rgba(4,16,26,.30),0 12px 28px -6px rgba(4,16,26,.35);
+  --p-shadow-lift:0 2px 4px rgba(4,16,26,.35),0 10px 24px -4px rgba(4,16,26,.45),0 20px 44px -10px rgba(4,16,26,.50);
+  color:#F7FAFC;
+}
+
+/* --- Latar cair: blob navy/lime/off-white --- */
+body.glass .glass-bg{background:linear-gradient(155deg,#0d2334 0%,#102C40 46%,#0a1c2b 100%)}
+body.glass .glass-bg i:nth-child(1){background:radial-gradient(closest-side,rgba(219,255,0,.16),rgba(219,255,0,0))}
+body.glass .glass-bg i:nth-child(2){background:radial-gradient(closest-side,rgba(247,250,252,.10),rgba(247,250,252,0))}
+body.glass .glass-bg i:nth-child(3){background:radial-gradient(closest-side,rgba(10,28,43,.50),rgba(10,28,43,0))}
+body.glass .glass-bg i:nth-child(4){background:radial-gradient(closest-side,rgba(219,255,0,.10),rgba(219,255,0,0))}
+
+/* --- Permukaan terang: teks navy di dalam kartu (warisan & eksplisit) --- */
+body.glass :is(.card,.stat,.book,.filters,.member-card,.modal-box,.toast,.ac-list,.login-form .box,.searchbox,.dropzone,.cover-meta){color:#102C40}
+body.glass .book{color:#102C40}
+body.glass .stat strong,body.glass .md-kpi strong{color:#102C40}
+body.glass :is(.card,.modal-box,.book-form) :is(.icon-btn,.bar b,.empty strong,label){color:#102C40}
+body.glass .toast .toast-x{color:#102C40}
+body.glass .dropzone,body.glass .cover-meta{color:#102C40}
+body.glass .muted{color:#b9c6d2}
+body.glass :is(.card,.stat,.book,.filters,.member-card,.modal-box,.login-form) .muted{color:#48627a}
+body.glass .demo{color:#2c4a60;border-color:rgba(16,44,64,.35)}
+body.glass .demo code{background:rgba(255,255,255,.8);color:#102C40}
+
+/* --- Tautan: lime di atas navy, olive-lime terbaca di kartu terang --- */
+body.glass a:not(.btn){color:#DBFF00}
+body.glass :is(.card,.stat,.book,.filters,.member-card,.modal-box,.login-form,.toast,.ac-list) a:not(.btn){color:#647400}
+body.glass :is(.card,.stat,.book,.filters,.member-card,.modal-box,.login-form,.toast,.ac-list) a:not(.btn):hover{color:#102C40}
+
+/* --- Tombol: lime (teks navy), ghost adaptif, danger merah --- */
+body.glass .btn{--b1:#e8ff4d;--b2:#DBFF00;--bs:219,255,0;color:#102C40;border-color:rgba(16,44,64,.20)}
+body.glass .btn-accent{--b1:#e8ff4d;--b2:#DBFF00;--bs:219,255,0;color:#102C40}
+body.glass .btn-danger{--b1:#f87171;--b2:#dc2626;--bs:220,38,38;color:#fff}
+body.glass .btn-ghost{background:rgba(247,250,252,.10);color:#F7FAFC;border-color:rgba(247,250,252,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 4px rgba(4,16,26,.35)}
+body.glass .btn-ghost:hover{background:rgba(219,255,0,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 18px rgba(4,16,26,.40)}
+body.glass :is(.card,.modal-box,.filters,.book-form) .btn-ghost{background:rgba(16,44,64,.06);color:#102C40;border-color:rgba(16,44,64,.25)}
+body.glass :is(.card,.modal-box,.filters,.book-form) .btn-ghost:hover{background:rgba(219,255,0,.20)}
+
+/* --- Form: input terang bertepi navy, teks navy --- */
+body.glass :is(input[type=text],input[type=password],input[type=number],input[type=date],input[type=search],input[type=email],input:not([type]),input[type=tel],input[type=url],select,textarea){
+  background-color:rgba(255,255,255,.75);border-color:rgba(16,44,64,.25);color:#102C40}
+body.glass :is(input,select,textarea):hover:not(:focus):not(.is-invalid):not(:disabled){background-color:rgba(219,255,0,.10)}
+body.glass :is(input,select,textarea):focus{background-color:rgba(255,255,255,.95);
+  box-shadow:0 0 0 3px rgba(16,44,64,.20),0 6px 18px rgba(4,16,26,.30),inset 0 1px 0 rgba(255,255,255,.6)}
+body.glass input[readonly],body.glass :is(input,select,textarea):disabled{background-color:rgba(16,44,64,.06)}
+body.glass .pw-toggle{color:#647400}
+
+/* --- Tabel: header navy-tint, hover navy halus, baris telat merah --- */
+body.glass .tbl th{background:rgba(16,44,64,.06);color:var(--muted)}
+body.glass .tbl tbody tr:hover{background:rgba(16,44,64,.04)}
+body.glass .tbl .row-late{background:rgba(220,38,38,.08)}
+body.glass .tbl .row-late:hover{background:rgba(220,38,38,.14)}
+
+/* --- Pager & chip terang; aktif lime teks navy --- */
+body.glass .pg,body.glass .chip{background:rgba(255,255,255,.65);border-color:rgba(16,44,64,.20);color:#102C40}
+body.glass a.pg:hover,body.glass .chip:hover{background:rgba(219,255,0,.20)}
+body.glass .pg.active,body.glass .chip.on{background:linear-gradient(180deg,#e8ff4d,#DBFF00);color:#102C40;border-color:rgba(16,44,64,.20)}
+
+/* --- Alert & priority & notice: tint gelap di atas navy → teks terang --- */
+body.glass .alert-success{color:#bbf7d0;border-color:rgba(187,247,208,.40)}
+body.glass .alert-error{color:#fecaca;border-color:rgba(254,202,202,.40)}
+body.glass .alert-info{color:#bfdbfe;border-color:rgba(191,219,254,.40)}
+body.glass .priority-card{color:#dce6ee;border-color:rgba(247,250,252,.25)}
+body.glass .priority-card strong{color:#F7FAFC}
+body.glass .priority-card.is-ok{color:#bbf7d0;border-color:rgba(187,247,208,.40)}
+body.glass .priority-card.is-ok strong{color:#dcfce7}
+body.glass .notice{color:#dce6ee}
+body.glass .notice.unread{color:#bfdbfe}
+
+/* --- Badge & role: versi terbaca di kartu terang --- */
+body.glass .b-warn{color:#92610a}
+body.glass .b-gray{background:rgba(16,44,64,.08);color:#48627a}
+body.glass .role-superadmin{background:rgba(124,58,237,.12);color:#6d28d9}
+body.glass .role-admin{color:#48627a}
+body.glass .notice{background:rgba(16,44,64,.05)}
+
+/* --- Sidebar / topbar / brand / avatar (navy, teks terang) --- */
+body.glass .sidebar{color:#cfd8e0}
+body.glass .nav-item{color:#cfd8e0}
+body.glass .nav-item.active{color:#102C40}
+body.glass .nav-group{color:rgba(207,216,224,.55)}
+body.glass .brand small{color:#9fb0bd}
+body.glass .brand-mark{background:linear-gradient(135deg,#DBFF00,#a8c400);color:#102C40}
+body.glass .avatar{color:#e6edf2}
+body.glass .topbar{border-bottom-color:rgba(247,250,252,.14)}
+body.glass .topbar .icon-btn{color:#F7FAFC}
+
+/* --- Grafik batang / meter / hbar / skeleton / dropzone --- */
+body.glass .bar i{background:linear-gradient(180deg,#DBFF00,#102C40)}
+body.glass .meter{background:rgba(16,44,64,.12)}
+body.glass .meter i{background:var(--primary)}
+body.glass .md-hbar-track{background:rgba(16,44,64,.12)}
+body.glass .md-hbar-track i{background:#DBFF00}
+body.glass .skeleton{background:linear-gradient(90deg,#e8eef2 25%,#f7fafc 50%,#e8eef2 75%);background-size:200% 100%}
+body.glass .dropzone{background:rgba(255,255,255,.60);border-color:rgba(16,44,64,.30)}
+body.glass .dropzone:hover,body.glass .dropzone.drag{background:rgba(219,255,0,.16);border-color:var(--primary-d)}
+body.glass .cover-meta{background:rgba(255,255,255,.70);border-color:rgba(16,44,64,.20)}
+body.glass .ac-item:hover,body.glass .ac-item.hl{background:rgba(16,44,64,.06)}
+body.glass .modal-box{border-color:rgba(16,44,64,.20)}
+
+/* --- Label mikro poles: navy-slate di kartu terang --- */
+body.glass .stat span,body.glass .md-kpi>span{color:var(--muted)}
+
+/* --- Kilau permukaan: sheen putih tipis di kartu frosted off-white --- */
+body.glass :is(.card,.stat,.book,.filters,.member-card){
+  background-image:
+    radial-gradient(340px circle at var(--mx) var(--my),rgba(255,255,255,calc(var(--sh)*.35)),rgba(255,255,255,0) 68%),
+    linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,0) 46%);
+}
+/* --- Aksen batang KPI/stat: seragam lime (palet 3 warna) --- */
+body.glass .stat::before,body.glass .md-kpi::before{background:linear-gradient(180deg,#e8ff4d,#DBFF00)}
+
+/* --- Focus ring: lime di navy, navy di kartu terang (kontras) --- */
+body.glass :is(.card,.modal-box,.book,.filters,.member-card,.login-form,.toast,.ac-list) :is(a,button,input,select,textarea,.pg,.chip,.icon-btn):focus-visible{outline-color:#102C40}
+
+/* --- Login & E-Catalog publik (modules.css kini dimuat di sana juga) --- */
+body.glass.login{background:#102C40}
+body.glass .login-art{background:radial-gradient(800px 400px at 20% 0%,rgba(219,255,0,.18),transparent),linear-gradient(180deg,#102C40,#0a1c2b);color:#F7FAFC}
+body.glass .login-art p{color:#b9c6d2}
+body.glass .pub-top{background:#102C40;color:#F7FAFC}
+body.glass .hero{background:radial-gradient(1200px 300px at 80% -20%,rgba(219,255,0,.20),transparent),linear-gradient(180deg,#102C40,#0a1c2b);color:#F7FAFC}
+body.glass .hero p{color:#b9c6d2}
+body.glass .searchbox{background:rgba(247,250,252,.92);border-color:rgba(16,44,64,.25)}
+body.glass .searchbox input{color:#102C40}
+body.glass .book:hover{box-shadow:0 10px 26px rgba(4,16,26,.45)}
+body.glass .empty::before{background:var(--primary-l) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DBFF00' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z'/%3E%3C/svg%3E") center/24px no-repeat}
+
+/* --- "Hanya yang tersedia": toggle-switch lime (tetap checkbox asli) --- */
+body.glass .check{gap:.6rem;min-height:44px;cursor:pointer;font-weight:600}
+body.glass .check input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;flex:none;margin:0;cursor:pointer;
+  width:44px;height:24px;border-radius:999px;
+  border:1.5px solid rgba(16,44,64,.35);background-color:rgba(16,44,64,.18);
+  background-image:radial-gradient(circle 8px at 50% 50%,#F7FAFC 98%,transparent);
+  background-size:16px 16px;background-position:0% center;background-repeat:no-repeat;
+  transition:background-color .18s ease,border-color .18s ease,background-position .18s ease;
+}
+body.glass .check input[type=checkbox]:hover{border-color:var(--primary-d)}
+body.glass .check input[type=checkbox]:checked{
+  background-color:#DBFF00;border-color:#DBFF00;
+  background-image:radial-gradient(circle 8px at 50% 50%,#102C40 98%,transparent);
+  background-position:100% center;
+}
+body.glass .check input[type=checkbox]:focus-visible{outline:2px solid #102C40;outline-offset:2px}
+body.glass .check input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){
+  body.glass .check input[type=checkbox]{transition:none}
+}
+
+/* =====================================================================
+   MODE GELAP / TERANG — tombol switch (disuntik app.js) + varian terang.
+   Mode gelap = tema navy di atas (default). Mode terang = inversi brand:
+   kanvas #F7FAFC, permukaan putih, teks #102C40, aksen lime tetap fill.
+   Override aditif; varian terang hanya aktif saat body.mode-light.
+   ===================================================================== */
+
+/* --- Tombol switch mode (ikon matahari/bulan, target sentuh 44px) --- */
+body.glass .mode-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:44px;height:44px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(247,250,252,.30);background:rgba(247,250,252,.10);color:#F7FAFC;
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
+body.glass .mode-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.glass .mode-toggle:hover{background:rgba(219,255,0,.16)}
+body.glass .mode-toggle:active{transform:scale(.95)}
+body.glass .mode-toggle:focus-visible{outline:2px solid #DBFF00;outline-offset:2px}
+body.glass .topbar .mode-toggle{margin-inline-end:.25rem}
+body.glass .login-form .box{position:relative}
+body.glass .mode-login{position:absolute;top:.9rem;right:.9rem}
+body.glass .mode-fab{position:fixed;top:.9rem;right:.9rem;z-index:60}
+
+/* --- Transisi halus saat pindah mode (hormati reduced-motion) --- */
+body.glass,body.glass .sidebar,body.glass .topbar,body.glass .hero,body.glass .login-art,body.glass .pub-top{
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+@media (prefers-reduced-motion:reduce){
+  body.glass,body.glass .sidebar,body.glass .topbar,body.glass .hero,body.glass .login-art,body.glass .pub-top,body.glass .mode-toggle{transition:none}
+}
+
+/* --- Varian TERANG: token & material kaca putih --- */
+body.glass.mode-light{
+  --bg:#F7FAFC;--card:#ffffff;--ink:#102C40;--ink-2:#2c4a60;--muted:#5b7186;
+  --line:rgba(16,44,64,.14);
+  --primary:#DBFF00;--primary-d:#b8d900;--primary-l:rgba(219,255,0,.22);
+  --accent:#DBFF00;--accent-l:rgba(219,255,0,.22);
+  --shadow:0 1px 2px rgba(16,44,64,.10),0 8px 24px rgba(16,44,64,.10);
+  --g-tint:rgba(255,255,255,.90);--g-tint-hi:rgba(255,255,255,.96);
+  --g-edge:rgba(16,44,64,.14);--g-line:rgba(16,44,64,.08);
+  --g-spec:inset 0 1px 0 rgba(255,255,255,.80),inset 0 -1px 0 rgba(16,44,64,.04);
+  --g-shadow:0 8px 30px rgba(16,44,64,.12),0 1px 2px rgba(16,44,64,.10);
+  --g-shadow-lift:0 16px 44px rgba(16,44,64,.16),0 2px 6px rgba(16,44,64,.12);
+  --g-side:linear-gradient(180deg,#ffffff,#eef2f6);
+  --g-top:rgba(255,255,255,.82);
+  --g-pop:rgba(255,255,255,.97);
+  --g-scrim:rgba(16,44,64,.35);
+  --p-surface:rgba(255,255,255,.94);--p-edge:rgba(16,44,64,.14);--p-edge-hi:rgba(16,44,64,.26);
+  --p-shadow:0 1px 2px rgba(16,44,64,.10),0 4px 12px -2px rgba(16,44,64,.10),0 12px 28px -6px rgba(16,44,64,.12);
+  --p-shadow-lift:0 2px 4px rgba(16,44,64,.10),0 10px 24px -4px rgba(16,44,64,.14),0 20px 44px -10px rgba(16,44,64,.16);
+  color:#102C40;
+}
+body.glass.mode-light .glass-bg{background:linear-gradient(155deg,#ffffff 0%,#F7FAFC 46%,#e8eef2 100%)}
+body.glass.mode-light .glass-bg i:nth-child(1){background:radial-gradient(closest-side,rgba(219,255,0,.18),rgba(219,255,0,0))}
+body.glass.mode-light .glass-bg i:nth-child(2){background:radial-gradient(closest-side,rgba(255,255,255,.60),rgba(255,255,255,0))}
+body.glass.mode-light .glass-bg i:nth-child(3){background:radial-gradient(closest-side,rgba(16,44,64,.06),rgba(16,44,64,0))}
+body.glass.mode-light .glass-bg i:nth-child(4){background:radial-gradient(closest-side,rgba(219,255,0,.12),rgba(219,255,0,0))}
+
+/* --- Teks, tautan, ghost di kanvas terang --- */
+body.glass.mode-light .muted{color:#5b7186}
+body.glass.mode-light :is(.card,.stat,.book,.filters,.member-card,.modal-box,.login-form) .muted{color:#48627a}
+body.glass.mode-light a:not(.btn){color:#647400}
+body.glass.mode-light a:not(.btn):hover{color:#102C40}
+body.glass.mode-light .btn-ghost{background:rgba(16,44,64,.06);color:#102C40;border-color:rgba(16,44,64,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 4px rgba(16,44,64,.10)}
+body.glass.mode-light .btn-ghost:hover{background:rgba(219,255,0,.20)}
+
+/* --- Alert/priority/notice: tint terang → teks gelap semantik --- */
+body.glass.mode-light .alert-success{color:#166534;border-color:rgba(22,101,52,.35)}
+body.glass.mode-light .alert-error{color:#991b1b;border-color:rgba(153,27,27,.35)}
+body.glass.mode-light .alert-info{color:#1e40af;border-color:rgba(30,64,175,.35)}
+body.glass.mode-light .priority-card{color:#2c4a60;border-color:rgba(16,44,64,.20)}
+body.glass.mode-light .priority-card strong{color:#102C40}
+body.glass.mode-light .priority-card.is-ok{color:#166534;border-color:rgba(22,101,52,.35)}
+body.glass.mode-light .priority-card.is-ok strong{color:#14532d}
+body.glass.mode-light .notice{color:#2c4a60}
+body.glass.mode-light .notice.unread{color:#1e40af}
+
+/* --- Sidebar/topbar/brand/avatar + tombol mode di permukaan terang --- */
+body.glass.mode-light .sidebar{color:#2c4a60}
+body.glass.mode-light .nav-item{color:#2c4a60}
+body.glass.mode-light .nav-item.active{color:#102C40}
+body.glass.mode-light .nav-group{color:rgba(44,74,96,.55)}
+body.glass.mode-light .brand small{color:#5b7186}
+body.glass.mode-light .avatar{color:#102C40}
+body.glass.mode-light .side-user{background:rgba(16,44,64,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(16,44,64,.10)}
+body.glass.mode-light .side-user-text strong{color:#102C40}
+body.glass.mode-light .topbar{border-bottom-color:rgba(16,44,64,.12)}
+body.glass.mode-light .topbar .icon-btn{color:#102C40}
+body.glass.mode-light .mode-toggle{border-color:rgba(16,44,64,.25);background:rgba(16,44,64,.06);color:#102C40}
+body.glass.mode-light .mode-toggle:hover{background:rgba(219,255,0,.20)}
+body.glass.mode-light .mode-toggle:focus-visible{outline-color:#102C40}
+
+/* --- Focus ring kanvas terang = navy --- */
+body.glass.mode-light :is(a,button,input,select,textarea,.pg,.chip,.icon-btn):focus-visible{outline-color:#102C40}
+
+/* --- Login & E-Catalog publik terang --- */
+body.glass.mode-light.login{background:#F7FAFC}
+body.glass.mode-light .login-art{background:radial-gradient(800px 400px at 20% 0%,rgba(219,255,0,.20),transparent),linear-gradient(180deg,#ffffff,#e8eef2);color:#102C40}
+body.glass.mode-light .login-art p{color:#5b7186}
+body.glass.mode-light .pub-top{background:#F7FAFC;color:#102C40}
+body.glass.mode-light .hero{background:radial-gradient(1200px 300px at 80% -20%,rgba(219,255,0,.22),transparent),linear-gradient(180deg,#ffffff,#e8eef2);color:#102C40}
+body.glass.mode-light .hero p{color:#5b7186}
+body.glass.mode-light .book:hover{box-shadow:0 10px 26px rgba(16,44,64,.18)}
+body.glass.mode-light .empty::before{background:var(--primary-l) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23102C40' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z'/%3E%3C/svg%3E") center/24px no-repeat}
+
+/* --- Toggle ketersediaan di kartu terang: track navy pekat, knob putih --- */
+body.glass.mode-light .check input[type=checkbox]{border-color:rgba(16,44,64,.40);background-color:rgba(16,44,64,.30);
+  background-image:radial-gradient(circle 8px at 50% 50%,#ffffff 98%,transparent)}
+body.glass.mode-light .check input[type=checkbox]:checked{background-color:#DBFF00;border-color:#DBFF00;
+  background-image:radial-gradient(circle 8px at 50% 50%,#102C40 98%,transparent)}
+
+/* =====================================================================
+   WARNA NAMA & ROLE PER MODE — cluster identitas (.side-user sidebar,
+   .who topbar). Gelap: teks #F7FAFC di atas navy. Terang: chip navy
+   #102C40 agar teks lime #DBFF00 terbaca (≈12:1). Override aditif.
+   ===================================================================== */
+body.glass .side-user-text strong,body.glass .who-text strong{color:#F7FAFC}
+body.glass .side-user .role,body.glass .who .role{color:#F7FAFC}
+body.glass.mode-light .side-user{background:#102C40;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 4px rgba(16,44,64,.25)}
+body.glass.mode-light .who{background:#102C40;padding:.35rem .6rem;border-radius:12px}
+body.glass.mode-light .side-user-text strong,body.glass.mode-light .who-text strong{color:#DBFF00}
+body.glass.mode-light .side-user .role,body.glass.mode-light .who .role{color:#DBFF00;background:rgba(247,250,252,.14)}
+
+/* =====================================================================
+   KONTRAS AVATAR & CARDBOX — inisial profil + kotak pengguna.
+   Avatar: lingkaran lime solid #DBFF00 + inisial navy #102C40 di KEDUA
+   mode (navy-di-lime ≈12:1; lime kontras terhadap kanvas navy & chip navy).
+   Cardbox gelap: panel frosted lebih terang dari sidebar + tepi 1px tegas
+   + bayangan; tetap gelap agar teks nama/role off-white (#F7FAFC) terbaca.
+   Override aditif; light tetap menang via spesifisitas lebih tinggi.
+   ===================================================================== */
+body.glass .avatar{background:#DBFF00;color:#102C40}
+body.glass .side-user{background:rgba(247,250,252,.12);box-shadow:inset 0 0 0 1px rgba(247,250,252,.22),0 2px 10px rgba(4,16,26,.40)}
+
+/* =====================================================================
+   IDENTITAS TANPA KOTAK ("BENING") — hapus cardbox/chip di belakang
+   avatar+nama+role agar transparan menyatu dengan halaman; cincin abu-abu
+   avatar dihilangkan. Avatar tetap lime solid + inisial navy.
+   Teks: gelap off-white #F7FAFC di kanvas navy; terang navy #102C40 di
+   kanvas putih (lime #DBFF00 tak terbaca di putih tanpa chip).
+   Override aditif; menang via urutan sumber / spesifisitas.
+   ===================================================================== */
+body.glass .side-user{background:transparent;box-shadow:none}
+body.glass.mode-light .side-user{background:transparent;box-shadow:none}
+body.glass.mode-light .who{background:transparent;box-shadow:none;padding:0}
+body.glass .avatar,body.glass .side-user .avatar{box-shadow:none}
+body.glass .side-user .role,body.glass .who .role{background:rgba(247,250,252,.14)}
+body.glass.mode-light .side-user-text strong,body.glass.mode-light .who-text strong{color:#102C40}
+body.glass.mode-light .side-user .role,body.glass.mode-light .who .role{color:#102C40;background:rgba(16,44,64,.08)}
+
+/* =====================================================================
+   PANEL IDENTITAS KEDUA MODE — kembalikan kotak berpanel (menggantikan
+   "bening"). Gelap: panel slate frosted + tepi terang + bayangan (seperti
+   referensi); pill role olive lime. Terang: panel frosted putih + tepi
+   navy + bayangan halus; teks nama/role navy. Avatar tetap lime + navy
+   tanpa ring. Override aditif; menang via urutan sumber / spesifisitas.
+   ===================================================================== */
+body.glass .side-user{background:rgba(247,250,252,.16);box-shadow:inset 0 0 0 1px rgba(247,250,252,.22),0 2px 10px rgba(4,16,26,.40)}
+body.glass .who{background:rgba(247,250,252,.16);box-shadow:inset 0 0 0 1px rgba(247,250,252,.22),0 2px 10px rgba(4,16,26,.40);padding:.35rem .6rem;border-radius:12px}
+body.glass.mode-light .side-user{background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 1px rgba(16,44,64,.14),0 2px 10px rgba(16,44,64,.12)}
+body.glass.mode-light .who{background:rgba(255,255,255,.92);box-shadow:inset 0 0 0 1px rgba(16,44,64,.14),0 2px 10px rgba(16,44,64,.12);padding:.35rem .6rem;border-radius:12px}
+body.glass .side-user .role,body.glass .who .role{background:rgba(219,255,0,.16)}
+
+/* =====================================================================
+   AUTO-HIDE SIDEBAR (HOVER REVEAL) — pointer:fine (mouse) semua lebar.
+   Tanpa hamburger: sidebar geser kiri saat idle, muncul saat kursor di
+   tepi kiri / di atas sidebar / fokus keyboard. Indikator panah
+   (.sb-hint) di tepi kiri mengundang hover. Slide di layer GPU
+   (will-change + translateZ) dengan easing glide .42s → mulus, tanpa
+   reflow; .main margin-left:0 konstan → nol layout shift.
+   Pointer:coarse (sentuh) tetap drawer hamburger lama.
+   ===================================================================== */
+.sb-edge{display:none}
+@media (pointer:fine){
+  .sb-edge{display:block;position:fixed;left:0;top:0;bottom:0;width:16px;z-index:49}
+  body.panel .menu-toggle{display:none}
+  body.panel .sidebar{
+    transform:translateX(-100%) translateZ(0);
+    visibility:visible;
+    box-shadow:none;
+    will-change:transform;
+    backface-visibility:hidden;
+    transition:transform .42s cubic-bezier(.22,.61,.36,1),box-shadow .42s cubic-bezier(.22,.61,.36,1);
+  }
+  body.panel.sb-peek .sidebar{transform:translateX(0) translateZ(0);box-shadow:0 0 40px rgba(0,0,0,.4)}
+  body.panel .main{margin-left:0;transition:margin-left .42s cubic-bezier(.22,.61,.36,1)}
+  body.panel.sb-peek .main{margin-left:260px}
+  body.panel .content{margin-left:auto;margin-right:auto}
+
+  .sb-hint{
+    position:absolute;left:0;top:50%;
+    display:flex;align-items:center;justify-content:center;
+    width:24px;height:60px;padding:0;
+    transform:translateY(-50%);
+    border:1px solid rgba(219,255,0,.35);border-left:none;
+    border-radius:0 12px 12px 0;
+    background:rgba(16,44,64,.82);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:#DBFF00;cursor:pointer;
+    box-shadow:0 2px 12px rgba(4,16,26,.35);
+    transition:opacity .3s ease,transform .3s ease,background-color .2s,color .2s;
+    animation:sb-nudge 2.6s ease-in-out infinite;
+  }
+  .sb-hint svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .sb-hint:hover,.sb-hint:focus-visible{background:#DBFF00;color:#102C40;animation-play-state:paused}
+  body.glass.mode-light .sb-hint{background:rgba(255,255,255,.92);border-color:rgba(16,44,64,.16);color:#102C40;box-shadow:0 2px 12px rgba(16,44,64,.14)}
+  body.glass.mode-light .sb-hint:hover,body.glass.mode-light .sb-hint:focus-visible{background:#DBFF00;color:#102C40}
+  body.panel.sb-peek .sb-hint{opacity:0;pointer-events:none;transform:translate(-10px,-50%);animation:none}
+}
+@keyframes sb-nudge{0%,100%{transform:translate(0,-50%)}50%{transform:translate(5px,-50%)}}
+@media (pointer:fine) and (prefers-reduced-motion:reduce){
+  body.panel .sidebar{transition:none}
+  body.panel .main{transition:none}
+  .sb-hint{animation:none;transition:opacity .2s}
+}
+
+/* =====================================================================
+   LOGO SEKOLAH — mark huruf "P" diganti logo SMK Negeri 1 Depok.
+   Markup tidak diubah; .brand-mark diisi PNG transparan sebagai
+   background di atas plate terang agar kontras di kedua mode, glyph P
+   disembunyikan. Berlaku di semua pemakai .brand-mark (panel, login,
+   katalog, ulasan).
+   ===================================================================== */
+body .brand-mark,body.glass .brand-mark{
+  background:rgba(247,250,252,.95) url('../img/logo-sekolah.png') center/86% no-repeat;
+  color:transparent;font-size:0;
+  box-shadow:0 2px 8px rgba(4,16,26,.35);
+}
+body.glass.mode-light .brand-mark{box-shadow:inset 0 0 0 1px rgba(16,44,64,.14),0 2px 8px rgba(16,44,64,.12)}
+
+/* =====================================================================
+   TAHAP 1 — DESAIN: glass lebih ringan, gerak latar opsional (default
+   statis), aksen serif Lora yang disengaja, sakelar "Efek gerak".
+   Semua aditif; palet & warna tombol tidak diubah.
+   ===================================================================== */
+
+/* (3b) Batasi blur kaca maksimum 12px. Hormati prefers-reduced-transparency:
+   glass.css men-set --bf-*:none di sana, jadi hanya timpa saat no-preference. */
+@media (prefers-reduced-transparency:no-preference){
+  body.glass{--bf-sm:blur(8px) saturate(1.4);--bf-md:blur(10px) saturate(1.5);--bf-lg:blur(12px) saturate(1.6)}
+}
+
+/* (3b) Panel padat berisi tabel: opacity >= .85 + blur ringan agar terbaca. */
+body.glass .card:has(.tbl),body.glass .card:has(table),body.glass .table-wrap,body.glass .filters{
+  background-color:rgba(247,250,252,.92);
+  -webkit-backdrop-filter:var(--bf-sm);backdrop-filter:var(--bf-sm);
+}
+body.glass.mode-light .card:has(.tbl),body.glass.mode-light .card:has(table),body.glass.mode-light .table-wrap,body.glass.mode-light .filters{
+  background-color:rgba(255,255,255,.94);
+}
+
+/* (3a,3c) Latar cair DEFAULT STATIS. Animasi hanya hidup bila pengguna
+   mengaktifkan "Efek gerak" (body.gerak) DAN fine-pointer DAN tidak
+   prefers-reduced-motion. Perangkat sentuh / reduced-motion: selalu diam. */
+body.glass .glass-bg i{animation:none}
+@media (pointer:fine) and (prefers-reduced-motion:no-preference){
+  body.glass.gerak .glass-bg i:nth-child(1){animation:g-flow-a 24s ease-in-out infinite alternate}
+  body.glass.gerak .glass-bg i:nth-child(2){animation:g-flow-b 30s ease-in-out infinite alternate}
+  body.glass.gerak .glass-bg i:nth-child(3){animation:g-flow-c 28s ease-in-out infinite alternate}
+  body.glass.gerak .glass-bg i:nth-child(4){animation:g-flow-d 34s ease-in-out infinite alternate}
+}
+
+/* (2) Aksen serif Lora HANYA di tempat disengaja: judul e-book & teks ulasan.
+   Sisa aplikasi memakai --font (Plus Jakarta Sans). Kepala ulasan tetap sans. */
+body.glass .eb-judul,body.glass .md-ulasan-item{font-family:var(--font-serif)}
+body.glass .md-ulasan-item .md-ulasan-head{font-family:var(--font)}
+
+/* (3a) Sakelar "Efek gerak" di Profil — mengikuti bahasa visual kaca. */
+.gerak-card .gerak-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.gerak-card .gerak-txt{margin:0}
+.gerak-card .gerak-txt small{display:block;margin-top:.25rem;font-weight:400;line-height:1.5}
+.gerak-switch{position:relative;display:inline-flex;flex:none;width:52px;height:30px;cursor:pointer}
+.gerak-switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.gerak-switch .track{position:absolute;inset:0;border-radius:99px;background:rgba(16,44,64,.22);
+  border:1px solid var(--line);transition:background-color .2s ease,border-color .2s ease}
+.gerak-switch .thumb{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(4,16,26,.4);transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.gerak-switch input:checked~.track{background:var(--primary);border-color:var(--primary-d)}
+.gerak-switch input:checked~.thumb{transform:translateX(22px)}
+.gerak-switch input:focus-visible~.track{box-shadow:0 0 0 3px var(--primary-l)}
+.gerak-switch input:disabled~.track{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.gerak-switch .thumb{transition:none}}

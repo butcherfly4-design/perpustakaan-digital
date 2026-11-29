@@ -10,7 +10,7 @@ class PengumumanController extends Controller
     public function index(): void
     {
         $this->view('pengumuman/index', [
-            'pageTitle' => 'Pengumuman', 'active' => 'notifikasi',
+            'pageTitle' => 'Pengumuman', 'active' => 'pengumuman',
             'rows' => Pengumuman::semua(),
         ]);
     }

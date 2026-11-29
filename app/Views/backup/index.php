@@ -60,8 +60,18 @@ $size = static function ($b) {
   <form class="card-b book-form js-validate" id="restoreForm" method="post" action="<?= url('/backup/restore') ?>" enctype="multipart/form-data">
     <?= csrf_field() ?><input type="hidden" name="back" value="/backup">
     <div class="field">
-      <label for="md-restore-berkas">Berkas backup (.sql) <span class="req" aria-hidden="true">*</span></label>
-      <input type="file" id="md-restore-berkas" name="berkas" accept=".sql" required>
+      <label id="mdRestoreLbl">Berkas backup (.sql) <span class="req" aria-hidden="true">*</span></label>
+      <div class="cover-up">
+        <input class="sr-only" type="file" id="md-restore-berkas" name="berkas" accept=".sql" required aria-labelledby="mdRestoreLbl" aria-describedby="mdRestoreHint">
+        <label class="dropzone" id="mdRestoreDrop" for="md-restore-berkas">
+          <span class="dz-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          </span>
+          <span class="dz-t"><strong id="mdRestoreMain">Pilih berkas .sql</strong> atau seret ke sini</span>
+          <small id="mdRestoreHint">Hanya berkas .sql buatan sistem ini · maks. 20 MB</small>
+        </label>
+        <div class="cover-meta hidden" id="mdRestoreMeta"><span id="mdRestoreName"></span><button type="button" class="btn btn-ghost btn-sm" id="mdRestoreClear">Hapus berkas</button></div>
+      </div>
     </div>
     <div class="field">
       <label class="check"><input type="checkbox" id="md-restore-konfirmasi" required> Saya paham restore menimpa SELURUH data dan tidak dapat dibatalkan.</label>
@@ -88,5 +98,48 @@ $size = static function ($b) {
         alert('Ketik RESTORE (huruf besar) dan centang konfirmasi untuk melanjutkan.');
       }
     });
+  })();
+</script>
+<script>
+  (function () {
+    var input = document.getElementById('md-restore-berkas');
+    var drop = document.getElementById('mdRestoreDrop');
+    var main = document.getElementById('mdRestoreMain');
+    var meta = document.getElementById('mdRestoreMeta');
+    var name = document.getElementById('mdRestoreName');
+    var clear = document.getElementById('mdRestoreClear');
+    if (!input || !drop || !main || !meta || !name || !clear) { return; }
+    function fmt(b) {
+      b = Number(b) || 0;
+      if (b >= 1048576) { return (b / 1048576).toFixed(1) + ' MB'; }
+      if (b >= 1024) { return Math.round(b / 1024) + ' KB'; }
+      return b + ' B';
+    }
+    function refresh() {
+      var f = input.files && input.files[0];
+      if (f) {
+        name.textContent = f.name + ' · ' + fmt(f.size);
+        meta.classList.remove('hidden');
+        main.textContent = 'Ganti berkas';
+      } else {
+        name.textContent = '';
+        meta.classList.add('hidden');
+        main.textContent = 'Pilih berkas .sql';
+      }
+    }
+    input.addEventListener('change', refresh);
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('drag'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('drag'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      var dt = e.dataTransfer;
+      if (!dt || !dt.files || !dt.files.length) { return; }
+      if (/\.sql$/i.test(dt.files[0].name)) { input.files = dt.files; refresh(); }
+    });
+    clear.addEventListener('click', function () { input.value = ''; refresh(); });
+    refresh();
   })();
 </script>
